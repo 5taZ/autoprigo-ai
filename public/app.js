@@ -18,7 +18,9 @@ const PRESETS = {
     price: 13500,
     currency: 'EUR',
     engineCc: 1500,
-    useDecree140: false
+    useDecree140: false,
+    photo: '/assets/car-tiguan.jpg',
+    photoAlt: 'Volkswagen Tiguan 1.5 — пример авто из Европы'
   },
   usa_equinox: {
     region: 'usa',
@@ -27,7 +29,9 @@ const PRESETS = {
     price: 9500,
     currency: 'USD',
     engineCc: 1500,
-    useDecree140: false
+    useDecree140: false,
+    photo: '/assets/car-equinox.jpg',
+    photoAlt: 'Chevrolet Equinox 1.5T — пример авто из США'
   },
   cn_byd: {
     region: 'china',
@@ -36,7 +40,9 @@ const PRESETS = {
     price: 17500,
     currency: 'USD',
     engineCc: 0,
-    useDecree140: false
+    useDecree140: false,
+    photo: '/assets/car-byd.jpg',
+    photoAlt: 'BYD Song Plus EV — пример электромобиля из Китая'
   },
   eu_x3: {
     region: 'europe',
@@ -45,9 +51,29 @@ const PRESETS = {
     price: 23500,
     currency: 'EUR',
     engineCc: 2000,
-    useDecree140: false
+    useDecree140: false,
+    photo: '/assets/car-bmwx3.jpg',
+    photoAlt: 'BMW X3 2.0 — пример авто из Европы'
   }
 };
+
+const REGION_DEFAULT_PHOTOS = {
+  europe: { photo: '/assets/car-tiguan.jpg', alt: 'Volkswagen Tiguan — пример авто из Европы' },
+  usa: { photo: '/assets/car-equinox.jpg', alt: 'Chevrolet Equinox — пример авто из США' },
+  china: { photo: '/assets/car-byd.jpg', alt: 'BYD Song Plus EV — пример авто из Китая' },
+  korea: { photo: '/assets/car-bmwx3.jpg', alt: 'BMW X3 — пример авто из Южной Кореи' }
+};
+
+function updateSpecimenPhoto(photoUrl, altText) {
+  const img = document.getElementById('specimenImg');
+  if (!img || !photoUrl) return;
+  if (img.getAttribute('src') === photoUrl) return;
+  img.classList.add('swapping');
+  img.onload = () => img.classList.remove('swapping');
+  img.onerror = () => img.classList.remove('swapping');
+  img.src = photoUrl;
+  if (altText) img.alt = altText;
+}
 
 const state = { ...PRESETS.eu_tiguan };
 
@@ -272,6 +298,7 @@ function applyBrandData(data) {
 
   if (data.initialPreset) {
     Object.assign(state, data.initialPreset);
+    updateSpecimenPhoto(data.initialPreset.photo, data.initialPreset.photoAlt);
     document.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.preset === data.initialPreset.presetKey);
     });
@@ -283,6 +310,7 @@ function applyBrandData(data) {
           ? 'cn_byd'
           : 'eu_tiguan';
     Object.assign(state, PRESETS[fallbackPreset]);
+    updateSpecimenPhoto(PRESETS[fallbackPreset].photo, PRESETS[fallbackPreset].photoAlt);
     document.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.preset === fallbackPreset);
     });
@@ -465,6 +493,7 @@ document.querySelectorAll('.preset-btn').forEach((btn) => {
     const preset = PRESETS[btn.dataset.preset];
     if (!preset) return;
     Object.assign(state, preset);
+    updateSpecimenPhoto(preset.photo, preset.photoAlt);
     document.querySelectorAll('.preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
     syncControlsFromState();
     recalculate();
@@ -499,6 +528,8 @@ document.querySelectorAll('#regionPills .seg-btn').forEach((btn) => {
     clearPresetHighlight();
     state.region = btn.dataset.region;
     setSegmentGroup('#regionPills .seg-btn', 'region', state.region);
+    const regionMedia = REGION_DEFAULT_PHOTOS[state.region];
+    if (regionMedia) updateSpecimenPhoto(regionMedia.photo, regionMedia.alt);
     recalculate();
   });
 });

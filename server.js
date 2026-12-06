@@ -35,12 +35,45 @@ function escapeHtmlAttr(str) {
 function getDefaultPresetForBrand(brand) {
   const firstRegion = Array.isArray(brand.regions) && brand.regions[0] ? brand.regions[0] : 'europe';
   if (firstRegion === 'usa') {
-    return { presetKey: 'usa_equinox', region: 'usa', engineType: 'ice', ageGroup: '3to5', price: 9500, currency: 'USD', engineCc: 1500, useDecree140: false };
+    return {
+      presetKey: 'usa_equinox',
+      region: 'usa',
+      engineType: 'ice',
+      ageGroup: '3to5',
+      price: 9500,
+      currency: 'USD',
+      engineCc: 1500,
+      useDecree140: false,
+      photo: '/assets/car-equinox.jpg',
+      photoAlt: 'Chevrolet Equinox 1.5T — пример авто из США'
+    };
   }
   if (firstRegion === 'china') {
-    return { presetKey: 'cn_byd', region: 'china', engineType: 'electric', ageGroup: 'under3', price: 17500, currency: 'USD', engineCc: 0, useDecree140: false };
+    return {
+      presetKey: 'cn_byd',
+      region: 'china',
+      engineType: 'electric',
+      ageGroup: 'under3',
+      price: 17500,
+      currency: 'USD',
+      engineCc: 0,
+      useDecree140: false,
+      photo: '/assets/car-byd.jpg',
+      photoAlt: 'BYD Song Plus EV — пример электромобиля из Китая'
+    };
   }
-  return { presetKey: 'eu_tiguan', region: 'europe', engineType: 'ice', ageGroup: '3to5', price: 13500, currency: 'EUR', engineCc: 1500, useDecree140: false };
+  return {
+    presetKey: 'eu_tiguan',
+    region: 'europe',
+    engineType: 'ice',
+    ageGroup: '3to5',
+    price: 13500,
+    currency: 'EUR',
+    engineCc: 1500,
+    useDecree140: false,
+    photo: '/assets/car-tiguan.jpg',
+    photoAlt: 'Volkswagen Tiguan 1.5 — пример авто из Европы'
+  };
 }
 
 // Главная страница с мгновенной SSR-подстановкой бренда и расчёта (ноль миганий при загрузке)
@@ -98,7 +131,9 @@ app.get(['/', '/index.html'], async (req, res) => {
       .replace(/__INIT_TOTAL__/g, escapeHtmlAttr(`${sym}${nf.format(initialCalc.display.total)}`))
       .replace(/__INIT_BYN__/g, escapeHtmlAttr(`~${nf.format(initialCalc.totals.totalByn)}\u00A0BYN`))
       .replace(/__INIT_ALT__/g, escapeHtmlAttr(altTotal))
-      .replace(/__INIT_TIME__/g, escapeHtmlAttr(initialCalc.totals.deliveryTime));
+      .replace(/__INIT_TIME__/g, escapeHtmlAttr(initialCalc.totals.deliveryTime))
+      .replace(/__INIT_PHOTO__/g, escapeHtmlAttr(initialPreset.photo))
+      .replace(/__INIT_PHOTO_ALT__/g, escapeHtmlAttr(initialPreset.photoAlt));
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');

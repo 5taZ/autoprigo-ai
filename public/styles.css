@@ -711,13 +711,13 @@ label {
 }
 
 .specimen-bay {
-  background-color: var(--ground);
-  border-bottom: 1px solid var(--rule);
+  background-color: var(--obsidian);
+  border-bottom: 1px solid var(--rule-dark);
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 232px;
+  height: 238px;
   overflow: hidden;
 }
 
@@ -726,11 +726,14 @@ label {
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: center 55%;
-  filter: brightness(1.035) contrast(1.02);
-  mix-blend-mode: multiply;
+  object-position: center 56%;
   user-select: none;
   pointer-events: none;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.specimen-img.swapping {
+  opacity: 0.45;
 }
 
 .obsidian-ledger {
