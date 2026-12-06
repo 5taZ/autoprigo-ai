@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#EDEBE6" />
+  <title>Расчёт пригона авто в Минск под ключ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a href="#calculator" class="skip-link">Перейти к калькулятору</a>
+
+  <!-- Скрытая панель продавца (только при ?sales=1) -->
+  <div id="salesBar" class="sales-bar hidden">
+    <div class="container sales-bar-inner">
+      <span class="sales-tag">Режим презентации</span>
+      <select id="brandSwitcher" class="sales-select" aria-label="Выбор бренда компании"></select>
+      <button type="button" id="copyClientLinkBtn" class="sales-action">Скопировать ссылку клиенту</button>
+      <a href="/admin" target="_blank" rel="noopener noreferrer" class="sales-link">CRM заявок</a>
+    </div>
+  </div>
+
+  <!-- Верхняя архитектурная навигация -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#calculator" class="brand-lockup" aria-label="На главную">
+        <span id="brandLogo" class="brand-monogram" translate="no">IM</span>
+        <span id="brandName" class="brand-wordmark" translate="no">IMEX-AUTO</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Разделы страницы">
+        <a href="#calculator" class="nav-link active" data-nav="calculator" aria-current="location">Калькулятор</a>
+        <a href="#ai-section" class="nav-link" data-nav="ai-section">ИИ-Менеджер 24/7</a>
+        <a href="#conditions-section" class="nav-link" data-nav="conditions-section">Условия</a>
+      </nav>
+
+      <div class="header-right">
+        <a id="headerPhone" href="tel:+375291888098" class="header-phone" translate="no">+375 29 188-80-98</a>
+        <button type="button" id="openLeadHeaderBtn" class="outline-btn">Подобрать авто</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной архитектурный блок: Инженерное досье -->
+  <main class="container dossier-frame" id="calculator">
+    <section class="dossier-split" aria-label="Калькулятор пригона авто">
+      <!-- Левая колонка: Заголовок и спецификация -->
+      <div class="spec-column">
+        <div class="headline-cell">
+          <h1>Расчёт пригона авто<br />в Минск под ключ</h1>
+          <p id="brandTagline" class="headline-sub">
+            Точная калькуляция по ставкам ЕТТ ЕАЭС, Указу №140 и утильсбору РБ
+          </p>
+        </div>
+
+        <!-- Регион -->
+        <div class="control-row">
+          <div class="row-head">
+            <span class="row-label" id="regionLabel">Регион покупки</span>
+            <span id="ratesBadge" class="row-meta">Ставки РБ · Декабрь 2026</span>
+          </div>
+          <div id="regionPills" class="segment-bar cols-4" role="radiogroup" aria-labelledby="regionLabel">
+            <button type="button" class="seg-btn active" data-region="europe" role="radio" aria-checked="true">Европа</button>
+            <button type="button" class="seg-btn" data-region="usa" role="radio" aria-checked="false">США</button>
+            <button type="button" class="seg-btn" data-region="china" role="radio" aria-checked="false">Китай</button>
+            <button type="button" class="seg-btn" data-region="korea" role="radio" aria-checked="false">Корея</button>
+          </div>
+        </div>
+
+        <!-- Тип двигателя -->
+        <div class="control-row">
+          <div class="row-head">
+            <span class="row-label" id="engineLabel">Силовая установка</span>
+          </div>
+          <div id="enginePills" class="segment-bar cols-3" role="radiogroup" aria-labelledby="engineLabel">
+            <button type="button" class="seg-btn active" data-engine="ice" role="radio" aria-checked="true">ДВС</button>
+            <button type="button" class="seg-btn" data-engine="hybrid" role="radio" aria-checked="false">Гибрид</button>
+            <button type="button" class="seg-btn" data-engine="electric" role="radio" aria-checked="false">Электро</button>
+          </div>
+        </div>
+
+        <!-- Возраст -->
+        <div class="control-row">
+          <div class="row-head">
+            <span class="row-label" id="ageLabel">Возраст автомобиля</span>
+            <span class="row-meta">3–5 лет — оптимальная пошлина</span>
+          </div>
+          <div id="agePills" class="segment-bar cols-3" role="radiogroup" aria-labelledby="ageLabel">
+            <button type="button" class="seg-btn" data-age="under3" role="radio" aria-checked="false">До 3 лет</button>
+            <button type="button" class="seg-btn active" data-age="3to5" role="radio" aria-checked="true">3–5 лет</button>
+            <button type="button" class="seg-btn" data-age="over5" role="radio" aria-checked="false">Старше 5 лет</button>
+          </div>
+        </div>
+
+        <!-- Цена лота -->
+        <div class="control-row">
+          <div class="row-head">
+            <label class="row-label" for="priceInput">Стоимость авто за рубежом</label>
+            <div class="currency-toggle" role="group" aria-label="Валюта стоимости">
+              <button type="button" class="curr-btn active" data-currency="USD" aria-pressed="true">USD</button>
+              <button type="button" class="curr-btn" data-currency="EUR" aria-pressed="false">EUR</button>
+            </div>
+          </div>
+          <div class="metric-slider-row">
+            <div class="metric-box">
+              <input
+                type="number"
+                id="priceInput"
+                name="price"
+                inputmode="numeric"
+                autocomplete="off"
+                class="metric-input"
+                value="14000"
+                min="1000"
+                max="250000"
+                step="500"
+              />
+              <span id="priceCurrSuffix" class="metric-unit" translate="no">USD</span>
+            </div>
+            <input type="range" id="priceRange" class="precision-slider" value="14000" min="3000" max="65000" step="500" aria-label="Слайдер стоимости автомобиля" />
+          </div>
+        </div>
+
+        <!-- Объём двигателя -->
+        <div class="control-row" id="engineCcGroup">
+          <div class="row-head">
+            <label class="row-label" for="ccInput">Рабочий объём двигателя</label>
+            <span id="ccLitersLabel" class="row-meta mono-meta">1.5&nbsp;л</span>
+          </div>
+          <div class="metric-slider-row">
+            <div class="metric-box">
+              <input
+                type="number"
+                id="ccInput"
+                name="engineCc"
+                inputmode="numeric"
+                autocomplete="off"
+                class="metric-input"
+                value="1500"
+                min="600"
+                max="6000"
+                step="100"
+              />
+              <span class="metric-unit">см³</span>
+            </div>
+            <input type="range" id="ccRange" class="precision-slider" value="1500" min="900" max="4500" step="100" aria-label="Слайдер рабочего объёма двигателя" />
+          </div>
+        </div>
+
+        <!-- Льгота по Указу №140 -->
+        <div class="control-row decree-row">
+          <label class="decree-toggle" for="decree140Toggle">
+            <span class="switch-control">
+              <input type="checkbox" id="decree140Toggle" name="useDecree140" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </span>
+            <span class="decree-copy">
+              <span class="decree-title">Льгота по Указу №140 (−50% на пошлину)</span>
+              <span class="decree-desc">Многодетным семьям и инвалидам I/II группы РБ; утильсбор и 120&nbsp;BYN без скидки</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Правая колонка: Студийный авто + Монолитная смета -->
+      <aside class="ledger-column" aria-label="Итоговая смета под ключ">
+        <div class="specimen-bay">
+          <img
+            src="/assets/hero-suv.jpg"
+            alt="Студийный европейский кроссовер для расчёта пригона в Минск"
+            class="specimen-img"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+
+        <div class="obsidian-ledger">
+          <div class="ledger-hero">
+            <div id="totalUsd" class="hero-total" aria-live="polite" aria-atomic="true">$19&nbsp;893</div>
+            <div class="hero-sub">
+              <span id="totalByn">~66&nbsp;640&nbsp;BYN</span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span id="deliveryTime">Доставка 2–3 недели</span>
+            </div>
+            <div id="savingsBadge" class="savings-strip hidden" aria-live="polite">
+              Экономия по Указу №140: <strong id="savingsAmount">−$0</strong>
+            </div>
+          </div>
+
+          <dl class="ledger-table">
+            <div class="ledger-line">
+              <dt>Авто за рубежом</dt>
+              <dd id="bCarPrice">$0</dd>
+            </div>
+            <div class="ledger-line">
+              <dt>Аукционный / экспортный сбор</dt>
+              <dd id="bAuction">$0</dd>
+            </div>
+            <div class="ledger-line">
+              <dt>Доставка до Минска</dt>
+              <dd id="bDelivery">$0</dd>
+            </div>
+            <div class="ledger-line">
+              <dt>
+                <span>Таможенная пошлина</span>
+                <small id="bDutyRule">ЕТТ ЕАЭС</small>
+              </dt>
+              <dd id="bDuty">$0</dd>
+            </div>
+            <div class="ledger-line hidden" id="bVatRow">
+              <dt>НДС 20% (электро старше 5 лет)</dt>
+              <dd id="bVat">$0</dd>
+            </div>
+            <div class="ledger-line">
+              <dt>
+                <span>Утильсбор + оформление</span>
+                <small id="bFeesSub">Постановление №195 + 120 BYN</small>
+              </dt>
+              <dd id="bFees">$0</dd>
+            </div>
+            <div class="ledger-line">
+              <dt>Брокер и СВХ</dt>
+              <dd id="bBroker">$0</dd>
+            </div>
+            <div class="ledger-line">
+              <dt id="bCommissionLabel">Комиссия компании</dt>
+              <dd id="bCommission">$0</dd>
+            </div>
+          </dl>
+
+          <div class="ledger-actions">
+            <button type="button" id="openLeadFromCalcBtn" class="accent-btn">
+              Подобрать 3 реальных авто
+            </button>
+            <button type="button" id="askAiAboutCalcBtn" class="ghost-dark-btn">
+              Разобрать этот расчёт с ИИ-менеджером
+            </button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Интегрированная зона ИИ-Консультанта -->
+    <section class="ai-band" id="ai-section" aria-label="ИИ-Консультант 24/7">
+      <div class="ai-bar-header">
+        <div class="ai-title-wrap">
+          <h2 id="aiHeading">ИИ-Консультант 24/7</h2>
+          <span id="aiModeBadge" class="status-tag">Онлайн</span>
+        </div>
+
+        <form id="chatForm" class="ai-prompt-form">
+          <label for="chatInput" class="visually-hidden">Вопрос ИИ-консультанту</label>
+          <input
+            type="text"
+            id="chatInput"
+            name="chatMessage"
+            class="ai-input"
+            placeholder="Задайте вопрос о пригоне, пошлине, 140-м указе или бюджете…"
+            autocomplete="off"
+          />
+          <button type="submit" id="chatSendBtn" class="ink-btn">
+            <span>Спросить</span>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="ai-body">
+        <div class="ai-suggestions" aria-label="Быстрые вопросы">
+          <button type="button" class="suggest-btn" data-q="Что лучше пригнать до $18 000 под ключ в Минске?">Что взять до $18&nbsp;000 под ключ</button>
+          <button type="button" class="suggest-btn" data-q="Как работает льготная растаможка по 140 указу?">Нюансы Указа №140</button>
+          <button type="button" class="suggest-btn" data-q="Выгодно ли везти электромобиль из Китая в 2026 году?">Электромобиль из Китая: налоги</button>
+          <button type="button" class="suggest-btn" data-q="Какие реальные сроки доставки из Европы и США?">Сроки доставки до Минска</button>
+        </div>
+
+        <div id="chatMessages" class="chat-thread" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Условия и реквизиты компании -->
+    <section class="conditions-band" id="conditions-section" aria-label="Условия работы и контакты">
+      <div class="conditions-left">
+        <h2 id="aboutTitle">Условия и офис в Минске</h2>
+        <p id="aboutTagline" class="conditions-desc"></p>
+
+        <dl class="specs-matrix">
+          <div class="spec-cell">
+            <dt>Телефон</dt>
+            <dd><a id="aboutPhone" href="#" class="mono-link" translate="no">—</a></dd>
+          </div>
+          <div class="spec-cell">
+            <dt>Офис</dt>
+            <dd id="aboutAddress">—</dd>
+          </div>
+          <div class="spec-cell">
+            <dt>Комиссия по договору</dt>
+            <dd id="aboutCommission" class="mono-val">—</dd>
+          </div>
+          <div class="spec-cell">
+            <dt>Официальный сайт</dt>
+            <dd id="aboutWebsite" class="mono-val" translate="no">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="conditions-right">
+        <h3 class="clauses-heading">Порядок работы и гарантии</h3>
+        <ul id="aboutBenefits" class="clauses-list"></ul>
+        <div class="conditions-cta">
+          <button type="button" id="openLeadFromAboutBtn" class="ink-btn full-width">
+            Запросить подбор 3 проверенных вариантов
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="dossier-footer">
+      <span>Расчёт ориентировочный по актуальным ставкам ЕТТ ЕАЭС, Постановлению №195 и курсу НБРБ. Финальная смета фиксируется в договоре по конкретному VIN.</span>
+      <span id="footerBrand" class="footer-brand" translate="no">Минск</span>
+    </footer>
+  </main>
+
+  <!-- Модальное окно заявки -->
+  <div id="leadModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalTitle">Подбор 3 реальных авто сегодня</h3>
+        <button type="button" id="closeLeadModal" class="modal-close" aria-label="Закрыть окно">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="modal-desc">
+        Менеджер <strong id="modalBrandName" translate="no">компании</strong> проверит живые лоты и пришлёт 3 варианта с историей, фото и точной сметой под ключ в Минске.
+      </p>
+
+      <div id="modalCalcSummary" class="attached-calc"></div>
+
+      <form id="leadForm" class="lead-form" novalidate>
+        <div id="leadFormError" class="form-error hidden" role="alert"></div>
+
+        <label class="field-block" for="leadName">
+          <span>Имя</span>
+          <input type="text" id="leadName" name="name" autocomplete="name" placeholder="Александр…" required />
+        </label>
+        <label class="field-block" for="leadPhone">
+          <span>Телефон (Telegram / Viber / звонок)</span>
+          <input type="tel" id="leadPhone" name="tel" inputmode="tel" autocomplete="tel" spellcheck="false" placeholder="+375 29 123-45-67…" required />
+        </label>
+        <label class="field-block" for="leadCar">
+          <span>Интересующая модель (необязательно)</span>
+          <input type="text" id="leadCar" name="desiredCar" autocomplete="off" placeholder="BMW X3, VW Tiguan, BYD Song Plus…" />
+        </label>
+        <label class="field-block" for="leadComment">
+          <span>Пожелания по году, пробегу или комплектации</span>
+          <textarea id="leadComment" name="comment" autocomplete="off" rows="2" placeholder="Целая безопасность, бюджет до $20 000…"></textarea>
+        </label>
+
+        <button type="submit" id="leadSubmitBtn" class="accent-btn">
+          Отправить заявку менеджеру
+        </button>
+      </form>
+
+      <div id="leadSuccess" class="lead-done hidden">
+        <div class="done-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M4 12.5l5.5 5.5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          </svg>
+        </div>
+        <h4>Заявка передана менеджеру</h4>
+        <p id="leadSuccessText">Расчёт и контакты уже в рабочем чате.</p>
+        <button type="button" id="leadSuccessClose" class="outline-btn full-width">Вернуться к расчёту</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+  <!-- Липкая мобильная плашка итогов для Telegram Mini App / смартфонов -->
+  <div class="mobile-sticky-bar" aria-label="Итог расчёта">
+    <div class="mobile-sticky-price">
+      <strong id="mobileTotalUsd">$19&nbsp;893</strong>
+      <span id="mobileTotalByn">~66&nbsp;640&nbsp;BYN</span>
+    </div>
+    <button type="button" id="mobileStickyCta" class="accent-btn mobile-sticky-btn">Подобрать авто</button>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

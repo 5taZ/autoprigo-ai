@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#EDEBE6" />
+  <title>Реестр заявок — AutoPrigon AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #EDEBE6;
+      --obsidian: #17181B;
+      --ink: #17181B;
+      --muted: #57595E;
+      --rule: rgba(23, 24, 27, 0.16);
+      --rule-strong: rgba(23, 24, 27, 0.78);
+      --accent: #0F766E;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --font-sans: 'Golos Text', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--ground);
+      color: var(--ink);
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      caret-color: var(--accent);
+    }
+    ::selection { background: var(--accent); color: #FFF; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button, a, select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .skip-link {
+      position: fixed; top: -100px; left: 16px; z-index: 200;
+      background: var(--obsidian); color: #F5F4F0; padding: 10px 16px;
+      border-radius: 4px; font-size: 14px; font-weight: 600; text-decoration: none;
+    }
+    .skip-link:focus-visible { top: 12px; }
+    .topbar { border-bottom: 1px solid var(--rule); background: var(--ground); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .topbar-inner {
+      min-height: 68px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 14px;
+    }
+    h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, .btn {
+      min-height: 40px; padding: 8px 14px; border-radius: 4px;
+      font-family: var(--font-sans); font-size: 13.5px; font-weight: 500;
+      border: 1px solid var(--rule-strong); background: var(--ground);
+      color: var(--ink); cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center;
+      transition: background-color 150ms ease, color 150ms ease, transform 140ms var(--ease-out);
+    }
+    select option { background: #FFFFFF; color: var(--ink); }
+    .btn:active { transform: scale(0.97); }
+    .btn-dark { background: var(--obsidian); color: #F5F4F0; border-color: var(--obsidian); }
+    .frame {
+      border-left: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--obsidian); color: #F5F4F0;
+    }
+    .stat-cell { padding: 20px 24px; border-right: 1px solid rgba(245, 244, 240, 0.12); }
+    .stat-cell:last-child { border-right: none; }
+    .stat-label { font-size: 12.5px; color: #A4A6AE; }
+    .stat-val {
+      font-family: var(--font-mono); font-size: 28px; font-weight: 600;
+      margin-top: 6px; font-variant-numeric: tabular-nums;
+    }
+    .leads-list { display: flex; flex-direction: column; }
+    .lead-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 20px;
+      padding: 22px 24px; border-bottom: 1px solid var(--rule);
+    }
+    .lead-row:last-child { border-bottom: none; }
+    .lead-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .lead-id { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+    .tag {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      padding: 3px 8px; border-radius: 3px; border: 1px solid var(--rule-strong);
+      text-transform: uppercase;
+    }
+    .tag-new { background: var(--obsidian); color: #F5F4F0; }
+    .tag-won { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .lead-date { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .lead-meta { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14.5px; margin-bottom: 8px; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .lead-comment { font-size: 13.5px; color: var(--muted); overflow-wrap: break-word; }
+    .lead-calc {
+      margin-top: 10px; padding: 10px 14px; border: 1px solid var(--rule);
+      background: rgba(255, 255, 255, 0.45); font-family: var(--font-mono);
+      font-size: 12.5px; color: var(--ink);
+    }
+    .empty { padding: 56px 24px; text-align: center; color: var(--muted); font-size: 14.5px; }
+    @media (hover: hover) and (pointer: fine) {
+      .btn:not(.btn-dark):hover { background: var(--obsidian); color: #F5F4F0; }
+      .btn-dark:hover { background: #2A2C32; }
+    }
+    @media (max-width: 760px) {
+      .container { padding: 0 12px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .lead-row { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#leadsMain" class="skip-link">Перейти к заявкам</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <h1>Реестр заявок менеджеров</h1>
+      <div class="actions">
+        <select id="brandFilter" aria-label="Фильтр по компании"><option value="all">Все компании</option></select>
+        <button type="button" id="refreshBtn" class="btn">Обновить</button>
+        <a href="/?sales=1" class="btn btn-dark">Режим презентации</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="leadsMain">
+    <div class="frame">
+      <section class="stats-row" aria-label="Сводка по заявкам">
+        <div class="stat-cell"><div class="stat-label">Всего заявок</div><div id="stTotal" class="stat-val">0</div></div>
+        <div class="stat-cell"><div class="stat-label">Новые</div><div id="stNew" class="stat-val">0</div></div>
+        <div class="stat-cell"><div class="stat-label">В работе</div><div id="stWork" class="stat-val">0</div></div>
+        <div class="stat-cell"><div class="stat-label">Договор</div><div id="stWon" class="stat-val" style="color:#5EEAD4;">0</div></div>
+      </section>
+
+      <div id="leadsList" class="leads-list" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script>
+    const statusLabels = {
+      new: 'Новая',
+      in_work: 'В работе',
+      won: 'Договор',
+      closed: 'Закрыта'
+    };
+
+    const numFmt = new Intl.NumberFormat('ru-RU');
+    const dateFmt = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function initFilters() {
+      const resp = await fetch('/api/config');
+      const data = await resp.json();
+      const sel = document.getElementById('brandFilter');
+      data.allBrands.forEach((b) => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = b.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function loadLeads() {
+      const brand = document.getElementById('brandFilter').value;
+      const resp = await fetch(`/api/leads?brand=${encodeURIComponent(brand)}`);
+      const data = await resp.json();
+      const leads = data.leads || [];
+
+      document.getElementById('stTotal').textContent = leads.length;
+      document.getElementById('stNew').textContent = leads.filter((l) => l.status === 'new').length;
+      document.getElementById('stWork').textContent = leads.filter((l) => l.status === 'in_work').length;
+      document.getElementById('stWon').textContent = leads.filter((l) => l.status === 'won').length;
+
+      const list = document.getElementById('leadsList');
+      if (leads.length === 0) {
+        list.innerHTML = '<div class="empty">Заявок пока нет. Оставьте тестовую заявку в калькуляторе — она мгновенно появится в этом реестре и в Telegram менеджеров.</div>';
+        return;
+      }
+
+      list.innerHTML = leads.map((l) => {
+        const dt = dateFmt.format(new Date(l.createdAt));
+        const calcHtml = l.calculation && l.calculation.totals
+          ? `<div class="lead-calc">
+              ${escapeHtml(l.calculation.input.regionName)} · ${escapeHtml(l.calculation.input.engineLabel)} · ${escapeHtml(l.calculation.input.ageLabel)} ·
+              Лот ${numFmt.format(Number(l.calculation.input.rawPrice))} ${escapeHtml(l.calculation.input.currency)} ·
+              Указ №140: ${l.calculation.input.useDecree140 ? 'ДА (−50%)' : 'Нет'} →
+              ИТОГО $${numFmt.format(Number(l.calculation.totals.totalUsd))}
+            </div>`
+          : '';
+
+        const statusClass = l.status === 'new' ? 'tag-new' : l.status === 'won' ? 'tag-won' : '';
+
+        return `<article class="lead-row">
+          <div>
+            <div class="lead-head">
+              <span class="lead-id">${escapeHtml(l.id)}</span>
+              <span class="tag">${escapeHtml(l.brandName)}</span>
+              <span class="tag ${statusClass}">${escapeHtml(statusLabels[l.status] || l.status)}</span>
+              <span class="lead-date">${escapeHtml(dt)}</span>
+            </div>
+            <div class="lead-meta">
+              <span><strong>${escapeHtml(l.name || '—')}</strong></span>
+              <span class="mono">${escapeHtml(l.phone || '—')}</span>
+              ${l.telegramUsername ? `<span class="mono">${escapeHtml(l.telegramUsername)}</span>` : ''}
+              ${l.desiredCar ? `<span>Модель: <strong>${escapeHtml(l.desiredCar)}</strong></span>` : ''}
+            </div>
+            ${l.comment ? `<div class="lead-comment">${escapeHtml(l.comment)}</div>` : ''}
+            ${calcHtml}
+          </div>
+          <div>
+            <select data-lead-id="${escapeHtml(l.id)}" class="status-select" aria-label="Статус заявки ${escapeHtml(l.id)}">
+              <option value="new" ${l.status === 'new' ? 'selected' : ''}>Новая</option>
+              <option value="in_work" ${l.status === 'in_work' ? 'selected' : ''}>В работе</option>
+              <option value="won" ${l.status === 'won' ? 'selected' : ''}>Договор</option>
+              <option value="closed" ${l.status === 'closed' ? 'selected' : ''}>Закрыта</option>
+            </select>
+          </div>
+        </article>`;
+      }).join('');
+
+      list.querySelectorAll('.status-select').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          await fetch(`/api/leads/${encodeURIComponent(sel.dataset.leadId)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: sel.value })
+          });
+          loadLeads();
+        });
+      });
+    }
+
+    document.getElementById('brandFilter').addEventListener('change', loadLeads);
+    document.getElementById('refreshBtn').addEventListener('click', loadLeads);
+    initFilters().then(loadLeads);
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: autoprigo-ai-minsk
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DEFAULT_BRAND
+        value: demo
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_MANAGER_CHAT_ID
+        sync: false
+      - key: PUBLIC_WEBAPP_URL
+        sync: false

@@ -1,0 +1,248 @@
+{
+  "rates": {
+    "EUR_TO_USD": 1.08,
+    "USD_TO_BYN": 3.35,
+    "EUR_TO_BYN": 3.62,
+    "UPDATED_LABEL": "Декабрь 2026"
+  },
+  "brands": {
+    "demo": {
+      "id": "demo",
+      "name": "AutoImport Minsk",
+      "shortName": "AM",
+      "tagline": "Пригон авто из Европы, США и Китая в Минск под ключ",
+      "accent": "#0F766E",
+      "accentHover": "#0D635C",
+      "accentTint": "rgba(15, 118, 110, 0.12)",
+      "phone": "+375 29 000-00-00",
+      "telegram": "@autoprigo_minsk",
+      "address": "г. Минск, пр-т Победителей",
+      "website": "autoimport-minsk.by",
+      "regions": ["europe", "usa", "china", "korea"],
+      "commissionUsd": 700,
+      "brokerAndSvhUsd": 250,
+      "deliveryUsd": {
+        "usa": 2750,
+        "europe": 1450,
+        "china": 2400,
+        "korea": 2650
+      },
+      "deliveryTime": {
+        "usa": "2.5–3.5 месяца",
+        "europe": "2–4 недели",
+        "china": "5–8 недель",
+        "korea": "6–9 недель"
+      },
+      "benefits": [
+        "Фиксированная комиссия по договору в офисе в Минске",
+        "Проверка Carfax / AutoCheck и дилерской истории до выкупа",
+        "Сопровождение стандартной и льготной растаможки по Указу №140",
+        "Фото- и видеоотчёт на каждом этапе погрузки и транзита"
+      ]
+    },
+    "imex": {
+      "id": "imex",
+      "name": "IMEX-AUTO",
+      "shortName": "IM",
+      "tagline": "Подбор, доставка и растаможка авто из Европы, США и Китая",
+      "accent": "#0F766E",
+      "accentHover": "#0D635C",
+      "accentTint": "rgba(15, 118, 110, 0.14)",
+      "phone": "+375 29 188-80-98",
+      "telegram": "@imex_auto_by",
+      "address": "г. Минск, пр-т Победителей, 141, оф. 302",
+      "website": "imex-auto.by",
+      "regions": ["europe", "usa", "china"],
+      "commissionUsd": 650,
+      "brokerAndSvhUsd": 250,
+      "deliveryUsd": {
+        "usa": 2800,
+        "europe": 1400,
+        "china": 2400,
+        "korea": 2600
+      },
+      "deliveryTime": {
+        "usa": "2.5–3.5 месяца",
+        "europe": "2–3 недели",
+        "china": "6–8 недель",
+        "korea": "6–8 недель"
+      },
+      "benefits": [
+        "Официальная работа по договору в офисе на пр-те Победителей, 141",
+        "Полный цикл: подбор лота, выкуп, логистика, таможенное оформление",
+        "Оформление стандартной и льготной растаможки (Указ №140)",
+        "Прозрачная смета с фиксацией всех этапов оплаты"
+      ]
+    },
+    "wagen": {
+      "id": "wagen",
+      "name": "WAGEN GmbH",
+      "shortName": "WG",
+      "tagline": "Пригон и подбор проверенных авто из Европы в Минск под ключ",
+      "accent": "#1E40AF",
+      "accentHover": "#1A3696",
+      "accentTint": "rgba(30, 64, 175, 0.12)",
+      "phone": "+375 29 136-17-77",
+      "telegram": "@wagen_by",
+      "address": "г. Минск, ул. Игнатенко, 4, оф. 304",
+      "website": "wagen.by",
+      "regions": ["europe"],
+      "commissionUsd": 750,
+      "brokerAndSvhUsd": 250,
+      "deliveryUsd": {
+        "usa": 2800,
+        "europe": 1350,
+        "china": 2400,
+        "korea": 2600
+      },
+      "deliveryTime": {
+        "usa": "3 месяца",
+        "europe": "14–25 дней",
+        "china": "6–8 недель",
+        "korea": "7–9 недель"
+      },
+      "benefits": [
+        "Прямой выкуп с европейских лизинговых аукционов и дилеров",
+        "Возврат европейского НДС (Netto) и юридическая проверка",
+        "Доставка автовозом до Минска за 2–3 недели",
+        "Полное сопровождение растаможки и расчёт по Указу №140"
+      ]
+    },
+    "autoway": {
+      "id": "autoway",
+      "name": "Autoway",
+      "shortName": "AW",
+      "tagline": "Покупка и доставка автомобилей с аукционов Европы в РБ и РФ",
+      "accent": "#B93822",
+      "accentHover": "#9E2E1B",
+      "accentTint": "rgba(185, 56, 34, 0.12)",
+      "phone": "+375 29 788-34-55",
+      "telegram": "@autoway_by",
+      "address": "г. Минск",
+      "website": "autoway.by",
+      "regions": ["europe", "usa"],
+      "commissionUsd": 650,
+      "brokerAndSvhUsd": 250,
+      "deliveryUsd": {
+        "usa": 2700,
+        "europe": 1400,
+        "china": 2400,
+        "korea": 2600
+      },
+      "deliveryTime": {
+        "usa": "2.5–3.5 месяца",
+        "europe": "2–4 недели",
+        "china": "6–8 недель",
+        "korea": "7–9 недель"
+      },
+      "benefits": [
+        "Доступ к закрытым лизинговым аукционам Германии, Франции и Бельгии",
+        "Подтверждённый пробег и полная сервисная история дилера",
+        "Доставка в Минск с полным таможенным сопровождением",
+        "Консультация и расчёт льготной растаможки (Указ №140)"
+      ]
+    },
+    "carsusa": {
+      "id": "carsusa",
+      "name": "CarsUsa.by",
+      "shortName": "CU",
+      "tagline": "Авто из США и электромобили из Китая под ключ в Минске",
+      "accent": "#B45309",
+      "accentHover": "#92400E",
+      "accentTint": "rgba(180, 83, 9, 0.12)",
+      "phone": "+375 29 626-55-66",
+      "telegram": "@carsusa_by",
+      "address": "г. Минск, БЦ «Парк Плаза», Логойский тракт, 22А",
+      "website": "carsusa.by",
+      "regions": ["usa", "china"],
+      "commissionUsd": 700,
+      "brokerAndSvhUsd": 250,
+      "deliveryUsd": {
+        "usa": 2650,
+        "europe": 1450,
+        "china": 2300,
+        "korea": 2600
+      },
+      "deliveryTime": {
+        "usa": "2.5–3 месяца",
+        "europe": "3 недели",
+        "china": "6–8 недель",
+        "korea": "7–9 недель"
+      },
+      "benefits": [
+        "Аукционы США (Copart, IAAI, Manheim) и электромобили из Китая",
+        "Инспекция с фото/видео, русификация и передача мастер-аккаунтов",
+        "Предварительный расчёт ремонта и запчастей до ставки на торгах",
+        "Официальный договор в офисе БЦ «Парк Плаза»"
+      ]
+    },
+    "autopodbor": {
+      "id": "autopodbor",
+      "name": "Подбор Авто Минск",
+      "shortName": "ПА",
+      "tagline": "Автоподбор в РБ и пригон из Европы, Китая и Южной Кореи",
+      "accent": "#3730A3",
+      "accentHover": "#312E81",
+      "accentTint": "rgba(55, 48, 163, 0.12)",
+      "phone": "+375 33 355-55-35",
+      "telegram": "@autopodborminsk",
+      "address": "г. Минск, ул. Германовская, 19, оф. 22",
+      "website": "autopodborminsk.by",
+      "regions": ["europe", "china", "korea"],
+      "commissionUsd": 650,
+      "brokerAndSvhUsd": 250,
+      "deliveryUsd": {
+        "usa": 2800,
+        "europe": 1450,
+        "china": 2350,
+        "korea": 2550
+      },
+      "deliveryTime": {
+        "usa": "3 месяца",
+        "europe": "2–4 недели",
+        "china": "5–8 недель",
+        "korea": "6–8 недель"
+      },
+      "benefits": [
+        "Экспертная диагностика кузова, ДВС, электроники и истории пробега",
+        "Пригон из Европы, Китая и Южной Кореи под ключ",
+        "Гарантия юридической чистоты и официальный договор в Минске",
+        "Сопровождение постановки на учёт и таможенного оформления"
+      ]
+    },
+    "carsprigon": {
+      "id": "carsprigon",
+      "name": "Carsprigon",
+      "shortName": "CP",
+      "tagline": "Доставка проверенных автомобилей из Европы под заказ в Беларусь",
+      "accent": "#0369A1",
+      "accentHover": "#075985",
+      "accentTint": "rgba(3, 105, 161, 0.12)",
+      "phone": "+375 44 778-77-58",
+      "telegram": "@carsprigon_by",
+      "address": "г. Минск, ул. Кирилла Туровского, д. 6, оф. 153",
+      "website": "carsprigon.by",
+      "regions": ["europe"],
+      "commissionUsd": 650,
+      "brokerAndSvhUsd": 250,
+      "deliveryUsd": {
+        "usa": 2800,
+        "europe": 1350,
+        "china": 2400,
+        "korea": 2600
+      },
+      "deliveryTime": {
+        "usa": "3 месяца",
+        "europe": "2–3 недели",
+        "china": "6–8 недель",
+        "korea": "7–9 недель"
+      },
+      "benefits": [
+        "Прямой подбор и доставка автомобилей из Германии, Бельгии и Франции",
+        "Проверка ЛКП, пробега и сервисных записей до выкупа",
+        "Фиксация стоимости услуг в официальном договоре",
+        "Полное сопровождение растаможки в Минске"
+      ]
+    }
+  }
+}
