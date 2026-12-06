@@ -381,6 +381,38 @@ label {
   text-wrap: pretty;
 }
 
+.preset-strip {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  background-color: transparent;
+  color: var(--ink-muted);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  min-height: 30px;
+  padding: 4px 9px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease, transform 120ms var(--ease-out);
+}
+
+.preset-btn.active {
+  border-color: var(--ink);
+  color: var(--ink);
+  background-color: rgba(23, 24, 27, 0.06);
+}
+
+.preset-btn:active {
+  transform: scale(0.97);
+}
+
 .control-row {
   padding: 20px 36px;
   border-bottom: 1px solid var(--rule);
@@ -758,6 +790,12 @@ label {
   transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
 
+.region-note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ink-on-dark-muted);
+}
+
 .ledger-table {
   margin-top: 14px;
   margin-bottom: 22px;
@@ -993,7 +1031,7 @@ label {
   max-height: 360px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-right: 4px;
+  padding: 4px 4px 2px 0;
 }
 
 .chat-msg {
@@ -1378,6 +1416,10 @@ label {
   .suggest-btn:hover {
     background-color: var(--obsidian);
     color: var(--ink-on-dark);
+  }
+  .preset-btn:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink);
   }
   .modal-close:hover {
     border-color: var(--rule-strong);

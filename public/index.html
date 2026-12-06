@@ -55,6 +55,12 @@
           <p id="brandTagline" class="headline-sub">
             Точная калькуляция по ставкам ЕТТ ЕАЭС, Указу №140 и утильсбору РБ
           </p>
+          <div class="preset-strip" role="group" aria-label="Популярные примеры расчёта">
+            <button type="button" class="preset-btn active" data-preset="eu_tiguan">VW Tiguan 1.5 · ЕС</button>
+            <button type="button" class="preset-btn" data-preset="usa_equinox">Equinox 1.5T · США</button>
+            <button type="button" class="preset-btn" data-preset="cn_byd">BYD Song EV · Китай</button>
+            <button type="button" class="preset-btn" data-preset="eu_x3">BMW X3 2.0 · ЕС</button>
+          </div>
         </div>
 
         <!-- Регион -->
@@ -100,9 +106,9 @@
         <div class="control-row">
           <div class="row-head">
             <label class="row-label" for="priceInput">Стоимость авто за рубежом</label>
-            <div class="currency-toggle" role="group" aria-label="Валюта стоимости">
-              <button type="button" class="curr-btn active" data-currency="USD" aria-pressed="true">USD</button>
-              <button type="button" class="curr-btn" data-currency="EUR" aria-pressed="false">EUR</button>
+            <div class="currency-toggle" role="group" aria-label="Валюта расчёта">
+              <button type="button" class="curr-btn active" data-currency="EUR" aria-pressed="true">EUR €</button>
+              <button type="button" class="curr-btn" data-currency="USD" aria-pressed="false">USD $</button>
             </div>
           </div>
           <div class="metric-slider-row">
@@ -114,14 +120,14 @@
                 inputmode="numeric"
                 autocomplete="off"
                 class="metric-input"
-                value="14000"
+                value="13500"
                 min="1000"
                 max="250000"
                 step="500"
               />
-              <span id="priceCurrSuffix" class="metric-unit" translate="no">USD</span>
+              <span id="priceCurrSuffix" class="metric-unit" translate="no">EUR</span>
             </div>
-            <input type="range" id="priceRange" class="precision-slider" value="14000" min="3000" max="65000" step="500" aria-label="Слайдер стоимости автомобиля" />
+            <input type="range" id="priceRange" class="precision-slider" value="13500" min="3000" max="65000" step="500" aria-label="Слайдер стоимости автомобиля" />
           </div>
         </div>
 
@@ -182,15 +188,18 @@
 
         <div class="obsidian-ledger">
           <div class="ledger-hero">
-            <div id="totalUsd" class="hero-total" aria-live="polite" aria-atomic="true">$19&nbsp;893</div>
+            <div id="totalMain" class="hero-total" aria-live="polite" aria-atomic="true">€19&nbsp;120</div>
             <div class="hero-sub">
-              <span id="totalByn">~66&nbsp;640&nbsp;BYN</span>
+              <span id="totalByn">~62&nbsp;730&nbsp;BYN</span>
               <span class="sep" aria-hidden="true">·</span>
-              <span id="deliveryTime">Доставка 2–3 недели</span>
+              <span id="totalAlt">~$20&nbsp;660</span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span id="deliveryTime">2–3 недели</span>
             </div>
             <div id="savingsBadge" class="savings-strip hidden" aria-live="polite">
-              Экономия по Указу №140: <strong id="savingsAmount">−$0</strong>
+              Экономия по Указу №140: <strong id="savingsAmount">−€0</strong>
             </div>
+            <div id="regionNote" class="region-note hidden"></div>
           </div>
 
           <dl class="ledger-table">
@@ -225,8 +234,11 @@
               <dd id="bFees">$0</dd>
             </div>
             <div class="ledger-line">
-              <dt>Брокер и СВХ</dt>
-              <dd id="bBroker">$0</dd>
+              <dt>
+                <span>СВХ и декларант в Минске</span>
+                <small id="bBrokerSub">~800 BYN</small>
+              </dt>
+              <dd id="bBroker">€0</dd>
             </div>
             <div class="ledger-line">
               <dt id="bCommissionLabel">Комиссия компании</dt>
@@ -261,7 +273,7 @@
             id="chatInput"
             name="chatMessage"
             class="ai-input"
-            placeholder="Задайте вопрос о пригоне, пошлине, 140-м указе или бюджете…"
+            placeholder="Спросите о пригоне, пошлине, 140-м указе или бюджете…"
             autocomplete="off"
           />
           <button type="submit" id="chatSendBtn" class="ink-btn">

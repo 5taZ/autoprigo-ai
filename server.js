@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { calculateImport } = require('./lib/calculator');
+const { getLiveRates } = require('./lib/rates');
 const { askAiConsultant } = require('./lib/ai');
 const {
   getLeads,
@@ -34,9 +35,10 @@ function getBrandConfig(brandId) {
 }
 
 // 1. Получить конфиг бренда (и список брендов для режима продаж ?sales=1)
-app.get('/api/config', (req, res) => {
+app.get('/api/config', async (req, res) => {
   const cfg = loadConfig();
   const brand = getBrandConfig(req.query.brand);
+  const liveRates = await getLiveRates(cfg.rates);
   const allBrands = Object.values(cfg.brands).map((b) => ({
     id: b.id,
     name: b.name,
@@ -46,7 +48,7 @@ app.get('/api/config', (req, res) => {
   }));
   res.json({
     brand,
-    rates: cfg.rates,
+    rates: liveRates,
     allBrands,
     aiMode: process.env.GEMINI_API_KEY ? 'gemini_live' : 'demo_fallback',
     telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN)
@@ -54,11 +56,12 @@ app.get('/api/config', (req, res) => {
 });
 
 // 2. Расчёт стоимости пригона и растаможки в РБ
-app.post('/api/calculate', (req, res) => {
+app.post('/api/calculate', async (req, res) => {
   try {
     const cfg = loadConfig();
     const brand = getBrandConfig(req.body.brandId);
-    const result = calculateImport(req.body, brand, cfg.rates);
+    const liveRates = await getLiveRates(cfg.rates);
+    const result = calculateImport(req.body, brand, liveRates);
     res.json({ ok: true, result });
   } catch (err) {
     res.status(400).json({ ok: false, error: err.message });

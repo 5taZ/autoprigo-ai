@@ -1,9 +1,9 @@
 {
   "rates": {
-    "EUR_TO_USD": 1.08,
-    "USD_TO_BYN": 3.35,
-    "EUR_TO_BYN": 3.62,
-    "UPDATED_LABEL": "Декабрь 2026"
+    "EUR_TO_USD": 1.0805,
+    "USD_TO_BYN": 3.0367,
+    "EUR_TO_BYN": 3.2811,
+    "UPDATED_LABEL": "Курс НБРБ"
   },
   "brands": {
     "demo": {
@@ -13,19 +13,19 @@
       "tagline": "Пригон авто из Европы, США и Китая в Минск под ключ",
       "accent": "#0F766E",
       "accentHover": "#0D635C",
-      "accentTint": "rgba(15, 118, 110, 0.12)",
+      "accentTint": "rgba(15, 118, 110, 0.16)",
       "phone": "+375 29 000-00-00",
       "telegram": "@autoprigo_minsk",
       "address": "г. Минск, пр-т Победителей",
       "website": "autoimport-minsk.by",
       "regions": ["europe", "usa", "china", "korea"],
-      "commissionUsd": 700,
-      "brokerAndSvhUsd": 250,
+      "commissionUsd": 600,
+      "brokerAndSvhByn": 800,
       "deliveryUsd": {
-        "usa": 2750,
-        "europe": 1450,
-        "china": 2400,
-        "korea": 2650
+        "usa": 2950,
+        "europe": 1600,
+        "china": 2700,
+        "korea": 2850
       },
       "deliveryTime": {
         "usa": "2.5–3.5 месяца",
@@ -47,19 +47,19 @@
       "tagline": "Подбор, доставка и растаможка авто из Европы, США и Китая",
       "accent": "#0F766E",
       "accentHover": "#0D635C",
-      "accentTint": "rgba(15, 118, 110, 0.14)",
+      "accentTint": "rgba(15, 118, 110, 0.16)",
       "phone": "+375 29 188-80-98",
       "telegram": "@imex_auto_by",
       "address": "г. Минск, пр-т Победителей, 141, оф. 302",
       "website": "imex-auto.by",
       "regions": ["europe", "usa", "china"],
-      "commissionUsd": 650,
-      "brokerAndSvhUsd": 250,
+      "commissionUsd": 600,
+      "brokerAndSvhByn": 800,
       "deliveryUsd": {
-        "usa": 2800,
-        "europe": 1400,
-        "china": 2400,
-        "korea": 2600
+        "usa": 2950,
+        "europe": 1550,
+        "china": 2700,
+        "korea": 2850
       },
       "deliveryTime": {
         "usa": "2.5–3.5 месяца",
@@ -81,19 +81,19 @@
       "tagline": "Пригон и подбор проверенных авто из Европы в Минск под ключ",
       "accent": "#1E40AF",
       "accentHover": "#1A3696",
-      "accentTint": "rgba(30, 64, 175, 0.12)",
+      "accentTint": "rgba(30, 64, 175, 0.14)",
       "phone": "+375 29 136-17-77",
       "telegram": "@wagen_by",
       "address": "г. Минск, ул. Игнатенко, 4, оф. 304",
       "website": "wagen.by",
       "regions": ["europe"],
-      "commissionUsd": 750,
-      "brokerAndSvhUsd": 250,
+      "commissionUsd": 650,
+      "brokerAndSvhByn": 800,
       "deliveryUsd": {
-        "usa": 2800,
-        "europe": 1350,
-        "china": 2400,
-        "korea": 2600
+        "usa": 3000,
+        "europe": 1500,
+        "china": 2700,
+        "korea": 2850
       },
       "deliveryTime": {
         "usa": "3 месяца",
@@ -115,19 +115,19 @@
       "tagline": "Покупка и доставка автомобилей с аукционов Европы в РБ и РФ",
       "accent": "#B93822",
       "accentHover": "#9E2E1B",
-      "accentTint": "rgba(185, 56, 34, 0.12)",
+      "accentTint": "rgba(185, 56, 34, 0.14)",
       "phone": "+375 29 788-34-55",
       "telegram": "@autoway_by",
       "address": "г. Минск",
       "website": "autoway.by",
       "regions": ["europe", "usa"],
-      "commissionUsd": 650,
-      "brokerAndSvhUsd": 250,
+      "commissionUsd": 600,
+      "brokerAndSvhByn": 800,
       "deliveryUsd": {
-        "usa": 2700,
-        "europe": 1400,
-        "china": 2400,
-        "korea": 2600
+        "usa": 2900,
+        "europe": 1550,
+        "china": 2700,
+        "korea": 2850
       },
       "deliveryTime": {
         "usa": "2.5–3.5 месяца",
@@ -149,19 +149,19 @@
       "tagline": "Авто из США и электромобили из Китая под ключ в Минске",
       "accent": "#B45309",
       "accentHover": "#92400E",
-      "accentTint": "rgba(180, 83, 9, 0.12)",
+      "accentTint": "rgba(180, 83, 9, 0.14)",
       "phone": "+375 29 626-55-66",
       "telegram": "@carsusa_by",
       "address": "г. Минск, БЦ «Парк Плаза», Логойский тракт, 22А",
       "website": "carsusa.by",
       "regions": ["usa", "china"],
-      "commissionUsd": 700,
-      "brokerAndSvhUsd": 250,
+      "commissionUsd": 600,
+      "brokerAndSvhByn": 800,
       "deliveryUsd": {
-        "usa": 2650,
-        "europe": 1450,
-        "china": 2300,
-        "korea": 2600
+        "usa": 2850,
+        "europe": 1600,
+        "china": 2600,
+        "korea": 2850
       },
       "deliveryTime": {
         "usa": "2.5–3 месяца",
@@ -183,19 +183,19 @@
       "tagline": "Автоподбор в РБ и пригон из Европы, Китая и Южной Кореи",
       "accent": "#3730A3",
       "accentHover": "#312E81",
-      "accentTint": "rgba(55, 48, 163, 0.12)",
+      "accentTint": "rgba(55, 48, 163, 0.14)",
       "phone": "+375 33 355-55-35",
       "telegram": "@autopodborminsk",
       "address": "г. Минск, ул. Германовская, 19, оф. 22",
       "website": "autopodborminsk.by",
       "regions": ["europe", "china", "korea"],
-      "commissionUsd": 650,
-      "brokerAndSvhUsd": 250,
+      "commissionUsd": 580,
+      "brokerAndSvhByn": 800,
       "deliveryUsd": {
-        "usa": 2800,
-        "europe": 1450,
-        "china": 2350,
-        "korea": 2550
+        "usa": 2950,
+        "europe": 1550,
+        "china": 2650,
+        "korea": 2800
       },
       "deliveryTime": {
         "usa": "3 месяца",
@@ -217,19 +217,19 @@
       "tagline": "Доставка проверенных автомобилей из Европы под заказ в Беларусь",
       "accent": "#0369A1",
       "accentHover": "#075985",
-      "accentTint": "rgba(3, 105, 161, 0.12)",
+      "accentTint": "rgba(3, 105, 161, 0.14)",
       "phone": "+375 44 778-77-58",
       "telegram": "@carsprigon_by",
       "address": "г. Минск, ул. Кирилла Туровского, д. 6, оф. 153",
       "website": "carsprigon.by",
       "regions": ["europe"],
-      "commissionUsd": 650,
-      "brokerAndSvhUsd": 250,
+      "commissionUsd": 600,
+      "brokerAndSvhByn": 800,
       "deliveryUsd": {
-        "usa": 2800,
-        "europe": 1350,
-        "china": 2400,
-        "korea": 2600
+        "usa": 2950,
+        "europe": 1500,
+        "china": 2700,
+        "korea": 2850
       },
       "deliveryTime": {
         "usa": "3 месяца",

@@ -10,15 +10,46 @@ let lastFocusedBeforeModal = null;
 
 const numFmt = new Intl.NumberFormat('ru-RU');
 
-const state = {
-  region: 'europe',
-  engineType: 'ice',
-  ageGroup: '3to5',
-  price: 14000,
-  currency: 'USD',
-  engineCc: 1500,
-  useDecree140: false
+const PRESETS = {
+  eu_tiguan: {
+    region: 'europe',
+    engineType: 'ice',
+    ageGroup: '3to5',
+    price: 13500,
+    currency: 'EUR',
+    engineCc: 1500,
+    useDecree140: false
+  },
+  usa_equinox: {
+    region: 'usa',
+    engineType: 'ice',
+    ageGroup: '3to5',
+    price: 9500,
+    currency: 'USD',
+    engineCc: 1500,
+    useDecree140: false
+  },
+  cn_byd: {
+    region: 'china',
+    engineType: 'electric',
+    ageGroup: 'under3',
+    price: 17500,
+    currency: 'USD',
+    engineCc: 0,
+    useDecree140: false
+  },
+  eu_x3: {
+    region: 'europe',
+    engineType: 'ice',
+    ageGroup: '3to5',
+    price: 23500,
+    currency: 'EUR',
+    engineCc: 2000,
+    useDecree140: false
+  }
 };
+
+const state = { ...PRESETS.eu_tiguan };
 
 // Инициализация Telegram Mini App SDK (если открыто внутри Telegram)
 const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -27,8 +58,8 @@ if (tgApp) {
   tgApp.expand();
 }
 
-function fmtUsd(n) {
-  return '$' + numFmt.format(Math.round(Number(n) || 0));
+function fmtMoney(n, symbol = '$') {
+  return symbol + numFmt.format(Math.round(Number(n) || 0));
 }
 
 function fmtByn(n) {
@@ -79,6 +110,43 @@ function setSegmentGroup(selector, attr, activeValue) {
   });
 }
 
+function setCurrencyButtons(currency) {
+  document.querySelectorAll('.curr-btn').forEach((btn) => {
+    const active = btn.dataset.currency === currency;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  document.getElementById('priceCurrSuffix').textContent = currency;
+}
+
+function clearPresetHighlight() {
+  document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+}
+
+function syncControlsFromState() {
+  setSegmentGroup('#regionPills .seg-btn', 'region', state.region);
+  setSegmentGroup('#enginePills .seg-btn', 'engine', state.engineType);
+  setSegmentGroup('#agePills .seg-btn', 'age', state.ageGroup);
+  setCurrencyButtons(state.currency);
+
+  const priceInput = document.getElementById('priceInput');
+  const priceRange = document.getElementById('priceRange');
+  priceInput.value = state.price;
+  priceRange.value = Math.min(65000, Math.max(3000, state.price));
+
+  const ccGroup = document.getElementById('engineCcGroup');
+  ccGroup.classList.toggle('hidden', state.engineType === 'electric');
+  if (state.engineType !== 'electric') {
+    const cc = state.engineCc || 1500;
+    state.engineCc = cc;
+    document.getElementById('ccInput').value = cc;
+    document.getElementById('ccRange').value = Math.min(4500, Math.max(900, cc));
+    document.getElementById('ccLitersLabel').textContent = (cc / 1000).toFixed(1) + '\u00A0л';
+  }
+
+  document.getElementById('decree140Toggle').checked = Boolean(state.useDecree140);
+}
+
 function setActiveNav(sectionId) {
   document.querySelectorAll('.nav-link').forEach((link) => {
     const isMatch = link.dataset.nav === sectionId;
@@ -98,6 +166,7 @@ async function loadBrand(brandId) {
   appConfig = data;
 
   const b = data.brand;
+  const r = data.rates || {};
   document.documentElement.style.setProperty('--accent', b.accent || '#0F766E');
   document.documentElement.style.setProperty('--accent-hover', b.accentHover || '#0D635C');
   document.documentElement.style.setProperty('--accent-tint', b.accentTint || 'rgba(15, 118, 110, 0.16)');
@@ -111,7 +180,11 @@ async function loadBrand(brandId) {
   headerPhone.textContent = b.phone;
   headerPhone.href = `tel:${b.phone.replace(/[^\d+]/g, '')}`;
 
-  document.getElementById('ratesBadge').textContent = `Ставки РБ · ${data.rates.UPDATED_LABEL}`;
+  const usdRate = Number(r.USD_TO_BYN || 3.04).toFixed(2);
+  const eurRate = Number(r.EUR_TO_BYN || 3.28).toFixed(2);
+  document.getElementById('ratesBadge').textContent =
+    `${r.dateLabel || 'Курс НБРБ'} · 1$ = ${usdRate} · 1€ = ${eurRate} BYN`;
+
   document.getElementById('bCommissionLabel').textContent = `Комиссия ${b.name}`;
   document.getElementById('aiHeading').textContent = `ИИ-Консультант ${b.name} 24/7`;
   document.getElementById('aiModeBadge').textContent =
@@ -142,11 +215,21 @@ async function loadBrand(brandId) {
     )
     .join('');
 
-  // Приоритетный регион бренда
+  // Если компания специализируется на США/Китае (например CarsUsa), подстраиваем стартовый пресет
   if (Array.isArray(b.regions) && b.regions.length > 0 && !b.regions.includes(state.region)) {
-    state.region = b.regions[0];
-    setSegmentGroup('#regionPills .seg-btn', 'region', state.region);
+    const fallbackPreset =
+      b.regions[0] === 'usa'
+        ? 'usa_equinox'
+        : b.regions[0] === 'china'
+          ? 'cn_byd'
+          : 'eu_tiguan';
+    Object.assign(state, PRESETS[fallbackPreset]);
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.preset === fallbackPreset);
+    });
   }
+
+  syncControlsFromState();
 
   // Режим презентации (?sales=1)
   if (isSalesMode) {
@@ -184,7 +267,7 @@ async function loadBrand(brandId) {
 }
 
 async function recalculate(immediate = false) {
-  const totalEl = document.getElementById('totalUsd');
+  const totalEl = document.getElementById('totalMain');
   if (!immediate) {
     totalEl.classList.add('updating');
   }
@@ -202,45 +285,59 @@ async function recalculate(immediate = false) {
     if (!data.ok) return;
 
     const r = data.result;
+    const d = r.display;
+    const sym = d.symbol;
     lastCalculation = r;
 
-    totalEl.textContent = fmtUsd(r.totals.totalUsd);
+    totalEl.textContent = fmtMoney(d.total, sym);
     document.getElementById('totalByn').textContent = `~${fmtByn(r.totals.totalByn)}`;
-    document.getElementById('deliveryTime').textContent = `Доставка ${r.totals.deliveryTime}`;
+    document.getElementById('totalAlt').textContent =
+      d.currency === 'EUR'
+        ? `~${fmtMoney(r.totals.totalUsd, '$')}`
+        : `~${fmtMoney(r.totals.totalEur, '€')}`;
+    document.getElementById('deliveryTime').textContent = r.totals.deliveryTime;
 
-    const mobUsd = document.getElementById('mobileTotalUsd');
+    const mobMain = document.getElementById('mobileTotalUsd');
     const mobByn = document.getElementById('mobileTotalByn');
-    if (mobUsd) mobUsd.textContent = fmtUsd(r.totals.totalUsd);
+    if (mobMain) mobMain.textContent = fmtMoney(d.total, sym);
     if (mobByn) mobByn.textContent = `~${fmtByn(r.totals.totalByn)}`;
 
     const savBadge = document.getElementById('savingsBadge');
-    if (r.breakdown.decree140SavingsUsd > 0) {
+    if (d.decree140Savings > 0) {
       savBadge.classList.remove('hidden');
-      document.getElementById('savingsAmount').textContent = `−${fmtUsd(r.breakdown.decree140SavingsUsd)}`;
+      document.getElementById('savingsAmount').textContent = `−${fmtMoney(d.decree140Savings, sym)}`;
     } else {
       savBadge.classList.add('hidden');
     }
 
-    document.getElementById('bCarPrice').textContent = fmtUsd(r.breakdown.carPriceUsd);
-    document.getElementById('bAuction').textContent = fmtUsd(r.breakdown.auctionFeeUsd);
-    document.getElementById('bDelivery').textContent = fmtUsd(r.breakdown.deliveryUsd);
-    document.getElementById('bDuty').textContent = fmtUsd(r.breakdown.finalDutyUsd);
+    const noteEl = document.getElementById('regionNote');
+    if (r.totals.note) {
+      noteEl.textContent = r.totals.note;
+      noteEl.classList.remove('hidden');
+    } else {
+      noteEl.classList.add('hidden');
+    }
+
+    document.getElementById('bCarPrice').textContent = fmtMoney(d.carPrice, sym);
+    document.getElementById('bAuction').textContent = fmtMoney(d.auctionFee, sym);
+    document.getElementById('bDelivery').textContent = fmtMoney(d.delivery, sym);
+    document.getElementById('bDuty').textContent = fmtMoney(d.finalDuty, sym);
     document.getElementById('bDutyRule').textContent = r.meta.dutyRuleLabel;
 
     const vatRow = document.getElementById('bVatRow');
-    if (r.breakdown.vatUsd > 0) {
+    if (d.vat > 0) {
       vatRow.classList.remove('hidden');
-      document.getElementById('bVat').textContent = fmtUsd(r.breakdown.vatUsd);
+      document.getElementById('bVat').textContent = fmtMoney(d.vat, sym);
     } else {
       vatRow.classList.add('hidden');
     }
 
-    const totalSmallFees = r.breakdown.recyclingFeeUsd + r.breakdown.customsClearanceUsd;
-    document.getElementById('bFees').textContent = fmtUsd(totalSmallFees);
+    document.getElementById('bFees').textContent = fmtMoney(d.smallFees, sym);
     document.getElementById('bFeesSub').textContent =
       `Утильсбор ${r.breakdown.recyclingFeeByn} BYN + 120 BYN`;
-    document.getElementById('bBroker').textContent = fmtUsd(r.breakdown.brokerAndSvhUsd);
-    document.getElementById('bCommission').textContent = fmtUsd(r.breakdown.commissionUsd);
+    document.getElementById('bBroker').textContent = fmtMoney(d.brokerAndSvh, sym);
+    document.getElementById('bBrokerSub').textContent = `~${r.breakdown.brokerAndSvhByn} BYN`;
+    document.getElementById('bCommission').textContent = fmtMoney(d.commission, sym);
   } catch (err) {
     console.error('Calc error:', err);
   } finally {
@@ -321,7 +418,7 @@ function openLeadModal() {
   if (lastCalculation) {
     const c = lastCalculation;
     summaryEl.textContent =
-      `${c.input.regionName} · ${c.input.engineLabel} · ${c.input.ageLabel} → ${fmtUsd(c.totals.totalUsd)} под ключ` +
+      `${c.input.regionName} · ${c.input.engineLabel} · ${c.input.ageLabel} → ${fmtMoney(c.display.total, c.display.symbol)} под ключ` +
       (c.input.useDecree140 ? ' · Указ №140' : '');
     summaryEl.classList.remove('hidden');
   } else {
@@ -351,6 +448,18 @@ function closeLeadModal() {
   }, 150);
 }
 
+// Пресеты реальных авто
+document.querySelectorAll('.preset-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const preset = PRESETS[btn.dataset.preset];
+    if (!preset) return;
+    Object.assign(state, preset);
+    document.querySelectorAll('.preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    syncControlsFromState();
+    recalculate();
+  });
+});
+
 // Активный пункт верхней навигации + IntersectionObserver
 document.querySelectorAll('.nav-link').forEach((link) => {
   link.addEventListener('click', () => setActiveNav(link.dataset.nav));
@@ -376,6 +485,7 @@ if ('IntersectionObserver' in window) {
 // Регион
 document.querySelectorAll('#regionPills .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
+    clearPresetHighlight();
     state.region = btn.dataset.region;
     setSegmentGroup('#regionPills .seg-btn', 'region', state.region);
     recalculate();
@@ -385,9 +495,16 @@ document.querySelectorAll('#regionPills .seg-btn').forEach((btn) => {
 // Силовая установка
 document.querySelectorAll('#enginePills .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
+    clearPresetHighlight();
     state.engineType = btn.dataset.engine;
     setSegmentGroup('#enginePills .seg-btn', 'engine', state.engineType);
     document.getElementById('engineCcGroup').classList.toggle('hidden', state.engineType === 'electric');
+    if (state.engineType !== 'electric' && !state.engineCc) {
+      state.engineCc = 1500;
+      document.getElementById('ccInput').value = 1500;
+      document.getElementById('ccRange').value = 1500;
+      document.getElementById('ccLitersLabel').textContent = '1.5\u00A0л';
+    }
     recalculate();
   });
 });
@@ -395,22 +512,32 @@ document.querySelectorAll('#enginePills .seg-btn').forEach((btn) => {
 // Возраст
 document.querySelectorAll('#agePills .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
+    clearPresetHighlight();
     state.ageGroup = btn.dataset.age;
     setSegmentGroup('#agePills .seg-btn', 'age', state.ageGroup);
     recalculate();
   });
 });
 
-// Валюта
+// Валюта: честная конвертация стоимости и мгновенная смена всех значков $ ↔ €
 document.querySelectorAll('.curr-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.curr-btn').forEach((b) => {
-      const active = b === btn;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-    state.currency = btn.dataset.currency;
-    document.getElementById('priceCurrSuffix').textContent = state.currency;
+    const nextCurrency = btn.dataset.currency;
+    if (nextCurrency === state.currency) return;
+
+    const eurToUsd = (appConfig && appConfig.rates && Number(appConfig.rates.EUR_TO_USD)) || 1.0805;
+    if (nextCurrency === 'EUR') {
+      state.price = Math.max(1000, Math.round(state.price / eurToUsd / 100) * 100);
+    } else {
+      state.price = Math.max(1000, Math.round((state.price * eurToUsd) / 100) * 100);
+    }
+
+    state.currency = nextCurrency;
+    clearPresetHighlight();
+    setCurrencyButtons(nextCurrency);
+
+    document.getElementById('priceInput').value = state.price;
+    document.getElementById('priceRange').value = Math.min(65000, Math.max(3000, state.price));
     recalculate();
   });
 });
@@ -419,11 +546,13 @@ document.querySelectorAll('.curr-btn').forEach((btn) => {
 const priceInput = document.getElementById('priceInput');
 const priceRange = document.getElementById('priceRange');
 priceInput.addEventListener('input', () => {
+  clearPresetHighlight();
   state.price = Number(priceInput.value) || 1000;
   priceRange.value = Math.min(65000, Math.max(3000, state.price));
   scheduleRecalc();
 });
 priceRange.addEventListener('input', () => {
+  clearPresetHighlight();
   state.price = Number(priceRange.value);
   priceInput.value = state.price;
   scheduleRecalc();
@@ -436,12 +565,14 @@ function syncCcLabel() {
   document.getElementById('ccLitersLabel').textContent = (state.engineCc / 1000).toFixed(1) + '\u00A0л';
 }
 ccInput.addEventListener('input', () => {
+  clearPresetHighlight();
   state.engineCc = Number(ccInput.value) || 1500;
   ccRange.value = Math.min(4500, Math.max(900, state.engineCc));
   syncCcLabel();
   scheduleRecalc();
 });
 ccRange.addEventListener('input', () => {
+  clearPresetHighlight();
   state.engineCc = Number(ccRange.value);
   ccInput.value = state.engineCc;
   syncCcLabel();
@@ -498,7 +629,7 @@ document.getElementById('askAiAboutCalcBtn').addEventListener('click', () => {
   setActiveNav('ai-section');
   if (lastCalculation) {
     sendChatMessage(
-      `Прокомментируй мой расчёт: ${lastCalculation.input.regionName}, ${lastCalculation.input.engineLabel}, ${lastCalculation.input.ageLabel}, итого ~${fmtUsd(lastCalculation.totals.totalUsd)}. Какие модели лучше рассмотреть в этот бюджет?`
+      `Прокомментируй мой расчёт: ${lastCalculation.input.regionName}, ${lastCalculation.input.engineLabel}, ${lastCalculation.input.ageLabel}, итого ~${fmtMoney(lastCalculation.display.total, lastCalculation.display.symbol)}. Какие модели лучше рассмотреть в этот бюджет?`
     );
   }
 });
