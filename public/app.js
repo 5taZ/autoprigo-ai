@@ -159,14 +159,69 @@ function setActiveNav(sectionId) {
   });
 }
 
-async function loadBrand(brandId) {
-  currentBrandId = brandId;
-  const resp = await fetch(`/api/config?brand=${encodeURIComponent(brandId)}`);
-  const data = await resp.json();
-  appConfig = data;
+function applyCalculationResult(r) {
+  const totalEl = document.getElementById('totalMain');
+  const d = r.display;
+  const sym = d.symbol;
+  lastCalculation = r;
 
+  totalEl.textContent = fmtMoney(d.total, sym);
+  document.getElementById('totalByn').textContent = `~${fmtByn(r.totals.totalByn)}`;
+  document.getElementById('totalAlt').textContent =
+    d.currency === 'EUR'
+      ? `~${fmtMoney(r.totals.totalUsd, '$')}`
+      : `~${fmtMoney(r.totals.totalEur, '€')}`;
+  document.getElementById('deliveryTime').textContent = r.totals.deliveryTime;
+
+  const mobMain = document.getElementById('mobileTotalUsd');
+  const mobByn = document.getElementById('mobileTotalByn');
+  if (mobMain) mobMain.textContent = fmtMoney(d.total, sym);
+  if (mobByn) mobByn.textContent = `~${fmtByn(r.totals.totalByn)}`;
+
+  const savBadge = document.getElementById('savingsBadge');
+  if (d.decree140Savings > 0) {
+    savBadge.classList.remove('hidden');
+    document.getElementById('savingsAmount').textContent = `−${fmtMoney(d.decree140Savings, sym)}`;
+  } else {
+    savBadge.classList.add('hidden');
+  }
+
+  const noteEl = document.getElementById('regionNote');
+  if (r.totals.note) {
+    noteEl.textContent = r.totals.note;
+    noteEl.classList.remove('hidden');
+  } else {
+    noteEl.classList.add('hidden');
+  }
+
+  document.getElementById('bCarPrice').textContent = fmtMoney(d.carPrice, sym);
+  document.getElementById('bAuction').textContent = fmtMoney(d.auctionFee, sym);
+  document.getElementById('bDelivery').textContent = fmtMoney(d.delivery, sym);
+  document.getElementById('bDuty').textContent = fmtMoney(d.finalDuty, sym);
+  document.getElementById('bDutyRule').textContent = r.meta.dutyRuleLabel;
+
+  const vatRow = document.getElementById('bVatRow');
+  if (d.vat > 0) {
+    vatRow.classList.remove('hidden');
+    document.getElementById('bVat').textContent = fmtMoney(d.vat, sym);
+  } else {
+    vatRow.classList.add('hidden');
+  }
+
+  document.getElementById('bFees').textContent = fmtMoney(d.smallFees, sym);
+  document.getElementById('bFeesSub').textContent =
+    `Утильсбор ${r.breakdown.recyclingFeeByn} BYN + 120 BYN`;
+  document.getElementById('bBroker').textContent = fmtMoney(d.brokerAndSvh, sym);
+  document.getElementById('bBrokerSub').textContent = `~${r.breakdown.brokerAndSvhByn} BYN`;
+  document.getElementById('bCommission').textContent = fmtMoney(d.commission, sym);
+}
+
+function applyBrandData(data) {
+  appConfig = data;
   const b = data.brand;
   const r = data.rates || {};
+  currentBrandId = b.id;
+
   document.documentElement.style.setProperty('--accent', b.accent || '#0F766E');
   document.documentElement.style.setProperty('--accent-hover', b.accentHover || '#0D635C');
   document.documentElement.style.setProperty('--accent-tint', b.accentTint || 'rgba(15, 118, 110, 0.16)');
@@ -215,8 +270,12 @@ async function loadBrand(brandId) {
     )
     .join('');
 
-  // Если компания специализируется на США/Китае (например CarsUsa), подстраиваем стартовый пресет
-  if (Array.isArray(b.regions) && b.regions.length > 0 && !b.regions.includes(state.region)) {
+  if (data.initialPreset) {
+    Object.assign(state, data.initialPreset);
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.preset === data.initialPreset.presetKey);
+    });
+  } else if (Array.isArray(b.regions) && b.regions.length > 0 && !b.regions.includes(state.region)) {
     const fallbackPreset =
       b.regions[0] === 'usa'
         ? 'usa_equinox'
@@ -262,7 +321,13 @@ async function loadBrand(brandId) {
     const nameInput = document.getElementById('leadName');
     if (fullName && !nameInput.value) nameInput.value = fullName;
   }
+}
 
+async function loadBrand(brandId) {
+  currentBrandId = brandId;
+  const resp = await fetch(`/api/config?brand=${encodeURIComponent(brandId)}`);
+  const data = await resp.json();
+  applyBrandData(data);
   await recalculate(true);
 }
 
@@ -283,61 +348,7 @@ async function recalculate(immediate = false) {
     });
     const data = await resp.json();
     if (!data.ok) return;
-
-    const r = data.result;
-    const d = r.display;
-    const sym = d.symbol;
-    lastCalculation = r;
-
-    totalEl.textContent = fmtMoney(d.total, sym);
-    document.getElementById('totalByn').textContent = `~${fmtByn(r.totals.totalByn)}`;
-    document.getElementById('totalAlt').textContent =
-      d.currency === 'EUR'
-        ? `~${fmtMoney(r.totals.totalUsd, '$')}`
-        : `~${fmtMoney(r.totals.totalEur, '€')}`;
-    document.getElementById('deliveryTime').textContent = r.totals.deliveryTime;
-
-    const mobMain = document.getElementById('mobileTotalUsd');
-    const mobByn = document.getElementById('mobileTotalByn');
-    if (mobMain) mobMain.textContent = fmtMoney(d.total, sym);
-    if (mobByn) mobByn.textContent = `~${fmtByn(r.totals.totalByn)}`;
-
-    const savBadge = document.getElementById('savingsBadge');
-    if (d.decree140Savings > 0) {
-      savBadge.classList.remove('hidden');
-      document.getElementById('savingsAmount').textContent = `−${fmtMoney(d.decree140Savings, sym)}`;
-    } else {
-      savBadge.classList.add('hidden');
-    }
-
-    const noteEl = document.getElementById('regionNote');
-    if (r.totals.note) {
-      noteEl.textContent = r.totals.note;
-      noteEl.classList.remove('hidden');
-    } else {
-      noteEl.classList.add('hidden');
-    }
-
-    document.getElementById('bCarPrice').textContent = fmtMoney(d.carPrice, sym);
-    document.getElementById('bAuction').textContent = fmtMoney(d.auctionFee, sym);
-    document.getElementById('bDelivery').textContent = fmtMoney(d.delivery, sym);
-    document.getElementById('bDuty').textContent = fmtMoney(d.finalDuty, sym);
-    document.getElementById('bDutyRule').textContent = r.meta.dutyRuleLabel;
-
-    const vatRow = document.getElementById('bVatRow');
-    if (d.vat > 0) {
-      vatRow.classList.remove('hidden');
-      document.getElementById('bVat').textContent = fmtMoney(d.vat, sym);
-    } else {
-      vatRow.classList.add('hidden');
-    }
-
-    document.getElementById('bFees').textContent = fmtMoney(d.smallFees, sym);
-    document.getElementById('bFeesSub').textContent =
-      `Утильсбор ${r.breakdown.recyclingFeeByn} BYN + 120 BYN`;
-    document.getElementById('bBroker').textContent = fmtMoney(d.brokerAndSvh, sym);
-    document.getElementById('bBrokerSub').textContent = `~${r.breakdown.brokerAndSvhByn} BYN`;
-    document.getElementById('bCommission').textContent = fmtMoney(d.commission, sym);
+    applyCalculationResult(data.result);
   } catch (err) {
     console.error('Calc error:', err);
   } finally {
@@ -738,5 +749,12 @@ document.getElementById('copyClientLinkBtn').addEventListener('click', async () 
   }
 });
 
-// Старт
-loadBrand(currentBrandId);
+// Мгновенный старт из SSR-данных (ноль мигания при обновлении страницы)
+if (window.__INITIAL_DATA__ && window.__INITIAL_DATA__.brand) {
+  applyBrandData(window.__INITIAL_DATA__);
+  if (window.__INITIAL_DATA__.initialCalc) {
+    applyCalculationResult(window.__INITIAL_DATA__.initialCalc);
+  }
+} else {
+  loadBrand(currentBrandId);
+}

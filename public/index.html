@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#EDEBE6" />
-  <title>Расчёт пригона авто в Минск под ключ</title>
+  <title>__BRAND_TITLE__</title>
+  <!--__BOOTSTRAP__-->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=2" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
 </head>
 <body>
   <a href="#calculator" class="skip-link">Перейти к калькулятору</a>
@@ -28,8 +29,8 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="#calculator" class="brand-lockup" aria-label="На главную">
-        <span id="brandLogo" class="brand-monogram" translate="no">IM</span>
-        <span id="brandName" class="brand-wordmark" translate="no">IMEX-AUTO</span>
+        <span id="brandLogo" class="brand-monogram" translate="no">__BRAND_SHORT__</span>
+        <span id="brandName" class="brand-wordmark" translate="no">__BRAND_NAME__</span>
       </a>
 
       <nav class="main-nav" aria-label="Разделы страницы">
@@ -39,7 +40,7 @@
       </nav>
 
       <div class="header-right">
-        <a id="headerPhone" href="tel:+375291888098" class="header-phone" translate="no">+375 29 188-80-98</a>
+        <a id="headerPhone" href="tel:__BRAND_PHONE_HREF__" class="header-phone" translate="no">__BRAND_PHONE__</a>
         <button type="button" id="openLeadHeaderBtn" class="outline-btn">Подобрать авто</button>
       </div>
     </div>
@@ -52,9 +53,7 @@
       <div class="spec-column">
         <div class="headline-cell">
           <h1>Расчёт пригона авто<br />в Минск под ключ</h1>
-          <p id="brandTagline" class="headline-sub">
-            Точная калькуляция по ставкам ЕТТ ЕАЭС, Указу №140 и утильсбору РБ
-          </p>
+          <p id="brandTagline" class="headline-sub">__BRAND_TAGLINE__</p>
           <div class="preset-strip" role="group" aria-label="Популярные примеры расчёта">
             <button type="button" class="preset-btn active" data-preset="eu_tiguan">VW Tiguan 1.5 · ЕС</button>
             <button type="button" class="preset-btn" data-preset="usa_equinox">Equinox 1.5T · США</button>
@@ -67,7 +66,7 @@
         <div class="control-row">
           <div class="row-head">
             <span class="row-label" id="regionLabel">Регион покупки</span>
-            <span id="ratesBadge" class="row-meta">Ставки РБ · Декабрь 2026</span>
+            <span id="ratesBadge" class="row-meta">__RATES_BADGE__</span>
           </div>
           <div id="regionPills" class="segment-bar cols-4" role="radiogroup" aria-labelledby="regionLabel">
             <button type="button" class="seg-btn active" data-region="europe" role="radio" aria-checked="true">Европа</button>
@@ -120,14 +119,14 @@
                 inputmode="numeric"
                 autocomplete="off"
                 class="metric-input"
-                value="13500"
+                value="__INIT_PRICE__"
                 min="1000"
                 max="250000"
                 step="500"
               />
-              <span id="priceCurrSuffix" class="metric-unit" translate="no">EUR</span>
+              <span id="priceCurrSuffix" class="metric-unit" translate="no">__INIT_CURR__</span>
             </div>
-            <input type="range" id="priceRange" class="precision-slider" value="13500" min="3000" max="65000" step="500" aria-label="Слайдер стоимости автомобиля" />
+            <input type="range" id="priceRange" class="precision-slider" value="__INIT_PRICE__" min="3000" max="65000" step="500" aria-label="Слайдер стоимости автомобиля" />
           </div>
         </div>
 
@@ -188,13 +187,13 @@
 
         <div class="obsidian-ledger">
           <div class="ledger-hero">
-            <div id="totalMain" class="hero-total" aria-live="polite" aria-atomic="true">€19&nbsp;120</div>
+            <div id="totalMain" class="hero-total" aria-live="polite" aria-atomic="true">__INIT_TOTAL__</div>
             <div class="hero-sub">
-              <span id="totalByn">~62&nbsp;730&nbsp;BYN</span>
+              <span id="totalByn">__INIT_BYN__</span>
               <span class="sep" aria-hidden="true">·</span>
-              <span id="totalAlt">~$20&nbsp;660</span>
+              <span id="totalAlt">__INIT_ALT__</span>
               <span class="sep" aria-hidden="true">·</span>
-              <span id="deliveryTime">2–3 недели</span>
+              <span id="deliveryTime">__INIT_TIME__</span>
             </div>
             <div id="savingsBadge" class="savings-strip hidden" aria-live="polite">
               Экономия по Указу №140: <strong id="savingsAmount">−€0</strong>
@@ -401,12 +400,12 @@
   <!-- Липкая мобильная плашка итогов для Telegram Mini App / смартфонов -->
   <div class="mobile-sticky-bar" aria-label="Итог расчёта">
     <div class="mobile-sticky-price">
-      <strong id="mobileTotalUsd">$19&nbsp;893</strong>
-      <span id="mobileTotalByn">~66&nbsp;640&nbsp;BYN</span>
+      <strong id="mobileTotalUsd">__INIT_TOTAL__</strong>
+      <span id="mobileTotalByn">__INIT_BYN__</span>
     </div>
     <button type="button" id="mobileStickyCta" class="accent-btn mobile-sticky-btn">Подобрать авто</button>
   </div>
 
-  <script src="/app.js?v=2"></script>
+  <script src="/app.js?v=3"></script>
 </body>
 </html>

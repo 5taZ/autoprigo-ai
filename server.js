@@ -21,6 +21,94 @@ const BRANDS_PATH = path.join(__dirname, 'config', 'brands.json');
 
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
+
+const INDEX_HTML_PATH = path.join(__dirname, 'public', 'index.html');
+
+function escapeHtmlAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getDefaultPresetForBrand(brand) {
+  const firstRegion = Array.isArray(brand.regions) && brand.regions[0] ? brand.regions[0] : 'europe';
+  if (firstRegion === 'usa') {
+    return { presetKey: 'usa_equinox', region: 'usa', engineType: 'ice', ageGroup: '3to5', price: 9500, currency: 'USD', engineCc: 1500, useDecree140: false };
+  }
+  if (firstRegion === 'china') {
+    return { presetKey: 'cn_byd', region: 'china', engineType: 'electric', ageGroup: 'under3', price: 17500, currency: 'USD', engineCc: 0, useDecree140: false };
+  }
+  return { presetKey: 'eu_tiguan', region: 'europe', engineType: 'ice', ageGroup: '3to5', price: 13500, currency: 'EUR', engineCc: 1500, useDecree140: false };
+}
+
+// Главная страница с мгновенной SSR-подстановкой бренда и расчёта (ноль миганий при загрузке)
+app.get(['/', '/index.html'], async (req, res) => {
+  try {
+    const cfg = loadConfig();
+    const brand = getBrandConfig(req.query.brand);
+    const liveRates = await getLiveRates(cfg.rates);
+    const initialPreset = getDefaultPresetForBrand(brand);
+    const initialCalc = calculateImport(initialPreset, brand, liveRates);
+
+    const allBrands = Object.values(cfg.brands).map((b) => ({
+      id: b.id,
+      name: b.name,
+      website: b.website,
+      phone: b.phone,
+      regions: b.regions
+    }));
+
+    const bootstrapPayload = {
+      brand,
+      rates: liveRates,
+      allBrands,
+      aiMode: process.env.GEMINI_API_KEY ? 'gemini_live' : 'demo_fallback',
+      telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+      initialPreset,
+      initialCalc
+    };
+
+    const safeJson = JSON.stringify(bootstrapPayload).replace(/</g, '\\u003c');
+    const nf = new Intl.NumberFormat('ru-RU');
+    const sym = initialCalc.display.symbol;
+    const usdRate = Number(liveRates.USD_TO_BYN || 3.04).toFixed(2);
+    const eurRate = Number(liveRates.EUR_TO_BYN || 3.28).toFixed(2);
+    const ratesLine = `${liveRates.dateLabel || 'Курс НБРБ'} · 1$ = ${usdRate} · 1€ = ${eurRate} BYN`;
+    const altTotal =
+      initialCalc.display.currency === 'EUR'
+        ? `~$${nf.format(initialCalc.totals.totalUsd)}`
+        : `~€${nf.format(initialCalc.totals.totalEur)}`;
+
+    const brandCss = `<style>:root{--accent:${brand.accent || '#0F766E'};--accent-hover:${brand.accentHover || '#0D635C'};--accent-tint:${brand.accentTint || 'rgba(15,118,110,0.16)'};}</style><script>window.__INITIAL_DATA__=${safeJson};</script>`;
+
+    let html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+    html = html
+      .replace('<!--__BOOTSTRAP__-->', brandCss)
+      .replace(/__BRAND_TITLE__/g, escapeHtmlAttr(`${brand.name} — Расчёт пригона авто в Минск под ключ`))
+      .replace(/__BRAND_SHORT__/g, escapeHtmlAttr(brand.shortName || 'AM'))
+      .replace(/__BRAND_NAME__/g, escapeHtmlAttr(brand.name))
+      .replace(/__BRAND_TAGLINE__/g, escapeHtmlAttr(brand.tagline))
+      .replace(/__BRAND_PHONE__/g, escapeHtmlAttr(brand.phone))
+      .replace(/__BRAND_PHONE_HREF__/g, escapeHtmlAttr(brand.phone.replace(/[^\d+]/g, '')))
+      .replace(/__RATES_BADGE__/g, escapeHtmlAttr(ratesLine))
+      .replace(/__INIT_PRICE__/g, String(initialPreset.price))
+      .replace(/__INIT_CURR__/g, escapeHtmlAttr(initialPreset.currency))
+      .replace(/__INIT_TOTAL__/g, escapeHtmlAttr(`${sym}${nf.format(initialCalc.display.total)}`))
+      .replace(/__INIT_BYN__/g, escapeHtmlAttr(`~${nf.format(initialCalc.totals.totalByn)}\u00A0BYN`))
+      .replace(/__INIT_ALT__/g, escapeHtmlAttr(altTotal))
+      .replace(/__INIT_TIME__/g, escapeHtmlAttr(initialCalc.totals.deliveryTime));
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(html);
+  } catch (err) {
+    console.error('[SSR index error]', err);
+    res.sendFile(INDEX_HTML_PATH);
+  }
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 function loadConfig() {
