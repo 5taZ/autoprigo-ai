@@ -45,7 +45,8 @@ function getDefaultPresetForBrand(brand) {
       engineCc: 1500,
       useDecree140: false,
       photo: '/assets/car-equinox.jpg',
-      photoAlt: 'Chevrolet Equinox 1.5T — пример авто из США'
+      photoAlt: 'Chevrolet Equinox 1.5T — пример авто из США',
+      photoLabel: 'Chevrolet Equinox 1.5T · США'
     };
   }
   if (firstRegion === 'china') {
@@ -59,7 +60,8 @@ function getDefaultPresetForBrand(brand) {
       engineCc: 0,
       useDecree140: false,
       photo: '/assets/car-byd.jpg',
-      photoAlt: 'BYD Song Plus EV — пример электромобиля из Китая'
+      photoAlt: 'BYD Song Plus EV — пример электромобиля из Китая',
+      photoLabel: 'BYD Song Plus EV · Китай'
     };
   }
   return {
@@ -72,7 +74,8 @@ function getDefaultPresetForBrand(brand) {
     engineCc: 1500,
     useDecree140: false,
     photo: '/assets/car-tiguan.jpg',
-    photoAlt: 'Volkswagen Tiguan 1.5 — пример авто из Европы'
+    photoAlt: 'Volkswagen Tiguan 1.5 — пример авто из Европы',
+    photoLabel: 'VW Tiguan 1.5 · Европа'
   };
 }
 
@@ -133,7 +136,8 @@ app.get(['/', '/index.html'], async (req, res) => {
       .replace(/__INIT_ALT__/g, escapeHtmlAttr(altTotal))
       .replace(/__INIT_TIME__/g, escapeHtmlAttr(initialCalc.totals.deliveryTime))
       .replace(/__INIT_PHOTO__/g, escapeHtmlAttr(initialPreset.photo))
-      .replace(/__INIT_PHOTO_ALT__/g, escapeHtmlAttr(initialPreset.photoAlt));
+      .replace(/__INIT_PHOTO_ALT__/g, escapeHtmlAttr(initialPreset.photoAlt))
+      .replace(/__INIT_PHOTO_LABEL__/g, escapeHtmlAttr(initialPreset.photoLabel));
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');

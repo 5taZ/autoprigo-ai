@@ -20,7 +20,8 @@ const PRESETS = {
     engineCc: 1500,
     useDecree140: false,
     photo: '/assets/car-tiguan.jpg',
-    photoAlt: 'Volkswagen Tiguan 1.5 — пример авто из Европы'
+    photoAlt: 'Volkswagen Tiguan 1.5 — пример авто из Европы',
+    photoLabel: 'VW Tiguan 1.5 · Европа'
   },
   usa_equinox: {
     region: 'usa',
@@ -31,7 +32,8 @@ const PRESETS = {
     engineCc: 1500,
     useDecree140: false,
     photo: '/assets/car-equinox.jpg',
-    photoAlt: 'Chevrolet Equinox 1.5T — пример авто из США'
+    photoAlt: 'Chevrolet Equinox 1.5T — пример авто из США',
+    photoLabel: 'Chevrolet Equinox 1.5T · США'
   },
   cn_byd: {
     region: 'china',
@@ -42,7 +44,8 @@ const PRESETS = {
     engineCc: 0,
     useDecree140: false,
     photo: '/assets/car-byd.jpg',
-    photoAlt: 'BYD Song Plus EV — пример электромобиля из Китая'
+    photoAlt: 'BYD Song Plus EV — пример электромобиля из Китая',
+    photoLabel: 'BYD Song Plus EV · Китай'
   },
   eu_x3: {
     region: 'europe',
@@ -53,19 +56,22 @@ const PRESETS = {
     engineCc: 2000,
     useDecree140: false,
     photo: '/assets/car-bmwx3.jpg',
-    photoAlt: 'BMW X3 2.0 — пример авто из Европы'
+    photoAlt: 'BMW X3 2.0 — пример авто из Европы',
+    photoLabel: 'BMW X3 2.0 · Европа'
   }
 };
 
 const REGION_DEFAULT_PHOTOS = {
-  europe: { photo: '/assets/car-tiguan.jpg', alt: 'Volkswagen Tiguan — пример авто из Европы' },
-  usa: { photo: '/assets/car-equinox.jpg', alt: 'Chevrolet Equinox — пример авто из США' },
-  china: { photo: '/assets/car-byd.jpg', alt: 'BYD Song Plus EV — пример авто из Китая' },
-  korea: { photo: '/assets/car-bmwx3.jpg', alt: 'BMW X3 — пример авто из Южной Кореи' }
+  europe: { photo: '/assets/car-tiguan.jpg', alt: 'Volkswagen Tiguan — пример авто из Европы', label: 'VW Tiguan · Европа' },
+  usa: { photo: '/assets/car-equinox.jpg', alt: 'Chevrolet Equinox — пример авто из США', label: 'Chevrolet Equinox · США' },
+  china: { photo: '/assets/car-byd.jpg', alt: 'BYD Song Plus EV — пример авто из Китая', label: 'BYD Song Plus EV · Китай' },
+  korea: { photo: '/assets/car-bmwx3.jpg', alt: 'BMW X3 — пример авто из Южной Кореи', label: 'BMW X3 · Южная Корея' }
 };
 
-function updateSpecimenPhoto(photoUrl, altText) {
+function updateSpecimenPhoto(photoUrl, altText, labelText) {
   const img = document.getElementById('specimenImg');
+  const cap = document.getElementById('specimenCaption');
+  if (cap && labelText) cap.textContent = labelText;
   if (!img || !photoUrl) return;
   if (img.getAttribute('src') === photoUrl) return;
   img.classList.add('swapping');
@@ -77,11 +83,28 @@ function updateSpecimenPhoto(photoUrl, altText) {
 
 const state = { ...PRESETS.eu_tiguan };
 
-// Инициализация Telegram Mini App SDK (если открыто внутри Telegram)
+// Инициализация Telegram Mini App SDK (цвет шапки + тактильная отдача HapticFeedback)
 const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tgApp) {
   tgApp.ready();
   tgApp.expand();
+  try {
+    if (typeof tgApp.setHeaderColor === 'function') tgApp.setHeaderColor('#EDEBE6');
+    if (typeof tgApp.setBackgroundColor === 'function') tgApp.setBackgroundColor('#EDEBE6');
+  } catch {
+    // Игнорируем в старых версиях Telegram
+  }
+}
+
+function haptic(type = 'select') {
+  if (!tgApp || !tgApp.HapticFeedback) return;
+  try {
+    if (type === 'select') tgApp.HapticFeedback.selectionChanged();
+    else if (type === 'light') tgApp.HapticFeedback.impactOccurred('light');
+    else if (type === 'success') tgApp.HapticFeedback.notificationOccurred('success');
+  } catch {
+    // Без тактильной отдачи на десктопе
+  }
 }
 
 function fmtMoney(n, symbol = '$') {
@@ -202,7 +225,7 @@ function applyCalculationResult(r) {
   const mobMain = document.getElementById('mobileTotalUsd');
   const mobByn = document.getElementById('mobileTotalByn');
   if (mobMain) mobMain.textContent = fmtMoney(d.total, sym);
-  if (mobByn) mobByn.textContent = `~${fmtByn(r.totals.totalByn)}`;
+  if (mobByn) mobByn.textContent = `~${fmtByn(r.totals.totalByn)} · смета ↓`;
 
   const savBadge = document.getElementById('savingsBadge');
   if (d.decree140Savings > 0) {
@@ -298,7 +321,7 @@ function applyBrandData(data) {
 
   if (data.initialPreset) {
     Object.assign(state, data.initialPreset);
-    updateSpecimenPhoto(data.initialPreset.photo, data.initialPreset.photoAlt);
+    updateSpecimenPhoto(data.initialPreset.photo, data.initialPreset.photoAlt, data.initialPreset.photoLabel);
     document.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.preset === data.initialPreset.presetKey);
     });
@@ -310,7 +333,11 @@ function applyBrandData(data) {
           ? 'cn_byd'
           : 'eu_tiguan';
     Object.assign(state, PRESETS[fallbackPreset]);
-    updateSpecimenPhoto(PRESETS[fallbackPreset].photo, PRESETS[fallbackPreset].photoAlt);
+    updateSpecimenPhoto(
+      PRESETS[fallbackPreset].photo,
+      PRESETS[fallbackPreset].photoAlt,
+      PRESETS[fallbackPreset].photoLabel
+    );
     document.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.preset === fallbackPreset);
     });
@@ -334,12 +361,12 @@ function applyBrandData(data) {
     switcher.value = b.id;
   }
 
-  // Приветственное сообщение ИИ-консультанта
+  // Приветственное сообщение ИИ-консультанта (живой человеческий тон)
   chatHistory = [];
   document.getElementById('chatMessages').innerHTML = '';
   appendChatMessage(
     'assistant',
-    `Здравствуйте. Я ИИ-менеджер **${b.name}** в Минске. Отвечаю по актуальным ставкам ЕТТ ЕАЭС, льготе Указа №140, срокам логистики и подбору моделей под бюджет. Спросите прямо здесь или нажмите на любой вопрос выше.`
+    `Напишите, какую машину и в каком бюджете рассматриваете — прикину цену под ключ в Минске по ставкам ЕТТ ЕАЭС и подскажу нюансы по Указу №140 или доставке.`
   );
 
   // Автозаполнение из Telegram WebApp
@@ -492,11 +519,32 @@ document.querySelectorAll('.preset-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     const preset = PRESETS[btn.dataset.preset];
     if (!preset) return;
+    haptic('select');
     Object.assign(state, preset);
-    updateSpecimenPhoto(preset.photo, preset.photoAlt);
+    updateSpecimenPhoto(preset.photo, preset.photoAlt, preset.photoLabel);
     document.querySelectorAll('.preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
     syncControlsFromState();
     recalculate();
+  });
+});
+
+// Клавиатурная навигация стрелками для WAI-ARIA radiogroup (WCAG 2.2)
+['#regionPills', '#enginePills', '#agePills'].forEach((groupSelector) => {
+  const group = document.querySelector(groupSelector);
+  if (!group) return;
+  group.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    const buttons = Array.from(group.querySelectorAll('.seg-btn'));
+    const idx = buttons.indexOf(document.activeElement);
+    if (idx === -1) return;
+    e.preventDefault();
+    let nextIdx = idx;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % buttons.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + buttons.length) % buttons.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = buttons.length - 1;
+    buttons[nextIdx].focus();
+    buttons[nextIdx].click();
   });
 });
 
@@ -525,11 +573,12 @@ if ('IntersectionObserver' in window) {
 // Регион
 document.querySelectorAll('#regionPills .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
+    haptic('select');
     clearPresetHighlight();
     state.region = btn.dataset.region;
     setSegmentGroup('#regionPills .seg-btn', 'region', state.region);
     const regionMedia = REGION_DEFAULT_PHOTOS[state.region];
-    if (regionMedia) updateSpecimenPhoto(regionMedia.photo, regionMedia.alt);
+    if (regionMedia) updateSpecimenPhoto(regionMedia.photo, regionMedia.alt, regionMedia.label);
     recalculate();
   });
 });
@@ -537,6 +586,7 @@ document.querySelectorAll('#regionPills .seg-btn').forEach((btn) => {
 // Силовая установка
 document.querySelectorAll('#enginePills .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
+    haptic('select');
     clearPresetHighlight();
     state.engineType = btn.dataset.engine;
     setSegmentGroup('#enginePills .seg-btn', 'engine', state.engineType);
@@ -554,6 +604,7 @@ document.querySelectorAll('#enginePills .seg-btn').forEach((btn) => {
 // Возраст
 document.querySelectorAll('#agePills .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
+    haptic('select');
     clearPresetHighlight();
     state.ageGroup = btn.dataset.age;
     setSegmentGroup('#agePills .seg-btn', 'age', state.ageGroup);
@@ -566,6 +617,7 @@ document.querySelectorAll('.curr-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     const nextCurrency = btn.dataset.currency;
     if (nextCurrency === state.currency) return;
+    haptic('select');
 
     const eurToUsd = (appConfig && appConfig.rates && Number(appConfig.rates.EUR_TO_USD)) || 1.0805;
     if (nextCurrency === 'EUR') {
@@ -623,16 +675,25 @@ ccRange.addEventListener('input', () => {
 
 // Указ №140
 document.getElementById('decree140Toggle').addEventListener('change', (e) => {
+  haptic('select');
   state.useDecree140 = e.target.checked;
   recalculate();
 });
 
-// Модалка заявки + focus trap
-document.getElementById('openLeadHeaderBtn').addEventListener('click', openLeadModal);
-document.getElementById('openLeadFromCalcBtn').addEventListener('click', openLeadModal);
-document.getElementById('openLeadFromAboutBtn').addEventListener('click', openLeadModal);
+// Модалка заявки + focus trap + скролл к смете с мобильной плашки
+document.getElementById('openLeadHeaderBtn').addEventListener('click', () => { haptic('light'); openLeadModal(); });
+document.getElementById('openLeadFromCalcBtn').addEventListener('click', () => { haptic('light'); openLeadModal(); });
+document.getElementById('openLeadFromAboutBtn').addEventListener('click', () => { haptic('light'); openLeadModal(); });
 const mobileStickyCta = document.getElementById('mobileStickyCta');
-if (mobileStickyCta) mobileStickyCta.addEventListener('click', openLeadModal);
+if (mobileStickyCta) mobileStickyCta.addEventListener('click', () => { haptic('light'); openLeadModal(); });
+const mobileScrollReceiptBtn = document.getElementById('mobileScrollReceiptBtn');
+if (mobileScrollReceiptBtn) {
+  mobileScrollReceiptBtn.addEventListener('click', () => {
+    haptic('select');
+    const receipt = document.getElementById('receipt-section');
+    if (receipt) receipt.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
 
 document.getElementById('closeLeadModal').addEventListener('click', closeLeadModal);
 document.getElementById('leadSuccessClose').addEventListener('click', closeLeadModal);
@@ -742,6 +803,7 @@ document.getElementById('leadForm').addEventListener('submit', async (e) => {
       errBox.classList.remove('hidden');
       return;
     }
+    haptic('success');
     document.getElementById('leadForm').classList.add('hidden');
     document.getElementById('leadSuccess').classList.remove('hidden');
     document.getElementById('leadSuccessText').textContent =

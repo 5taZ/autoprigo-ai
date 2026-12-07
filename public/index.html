@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=4" />
+  <link rel="stylesheet" href="/styles.css?v=5" />
 </head>
 <body>
   <a href="#calculator" class="skip-link">Перейти к калькулятору</a>
@@ -184,9 +184,10 @@
             fetchpriority="high"
             decoding="async"
           />
+          <span id="specimenCaption" class="specimen-caption">__INIT_PHOTO_LABEL__</span>
         </div>
 
-        <div class="obsidian-ledger">
+        <div class="obsidian-ledger" id="receipt-section">
           <div class="ledger-hero">
             <div id="totalMain" class="hero-total" aria-live="polite" aria-atomic="true">__INIT_TOTAL__</div>
             <div class="hero-sub">
@@ -400,13 +401,13 @@
 
   <!-- Липкая мобильная плашка итогов для Telegram Mini App / смартфонов -->
   <div class="mobile-sticky-bar" aria-label="Итог расчёта">
-    <div class="mobile-sticky-price">
+    <button type="button" id="mobileScrollReceiptBtn" class="mobile-sticky-price" aria-label="Перейти к подробной смете">
       <strong id="mobileTotalUsd">__INIT_TOTAL__</strong>
-      <span id="mobileTotalByn">__INIT_BYN__</span>
-    </div>
+      <span id="mobileTotalByn">__INIT_BYN__ · смета ↓</span>
+    </button>
     <button type="button" id="mobileStickyCta" class="accent-btn mobile-sticky-btn">Подобрать авто</button>
   </div>
 
-  <script src="/app.js?v=4"></script>
+  <script src="/app.js?v=5"></script>
 </body>
 </html>
