@@ -6,7 +6,7 @@ const path = require('path');
 
 const { calculateImport } = require('./lib/calculator');
 const { getLiveRates } = require('./lib/rates');
-const { askAiConsultant } = require('./lib/ai');
+const { askAiConsultant, getAiStatus } = require('./lib/ai');
 const {
   getLeads,
   createLead,
@@ -178,6 +178,7 @@ app.get('/api/config', async (req, res) => {
     rates: liveRates,
     allBrands,
     aiMode: process.env.GEMINI_API_KEY ? 'gemini_live' : 'demo_fallback',
+    aiStatus: getAiStatus(),
     telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN)
   });
 });

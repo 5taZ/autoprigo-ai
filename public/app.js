@@ -436,7 +436,7 @@ async function sendChatMessage(text) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         message: clean,
-        history: chatHistory.slice(-8),
+        history: chatHistory.slice(0, -1).slice(-8),
         brandId: currentBrandId,
         calculationContext: lastCalculation
       })
